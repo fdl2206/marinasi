@@ -31,11 +31,10 @@ class Product extends Model
         return [
             'specifications' => 'array',
             'price' => 'decimal:2',
-            'stock_quantity' => 'decimal:3',
+            'stock_quantity' => 'integer',
             'is_active' => 'boolean',
         ];
     }
-
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);

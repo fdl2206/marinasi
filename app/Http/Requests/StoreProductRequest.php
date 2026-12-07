@@ -31,7 +31,7 @@ class StoreProductRequest extends FormRequest
             'description' => ['nullable', 'string'],
             'specifications' => ['nullable', 'array'],
             'price' => ['nullable', 'numeric', 'min:0', 'max:9999999999999.99', 'decimal:0,2'],
-            'stock_quantity' => ['nullable', 'numeric', 'min:0', 'max:999999999.999', 'decimal:0,3'],
+            'stock_quantity' => ['nullable', 'integer', 'min:0'],
             'stock_unit' => ['nullable', 'string', 'max:50'],
             'moq' => ['nullable', 'integer', 'min:1', 'max:4294967295'],
             'is_active' => ['sometimes', 'boolean'],
@@ -39,4 +39,17 @@ class StoreProductRequest extends FormRequest
             'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ];
     }
+
+    protected function prepareForValidation(): void
+{
+    if ($this->has('stock_quantity') && $this->stock_quantity !== null && $this->stock_quantity !== '') {
+        $normalized = str_replace(',', '.', (string) $this->stock_quantity);
+
+        if (is_numeric($normalized)) {
+            $this->merge([
+                'stock_quantity' => (int) round((float) $normalized),
+            ]);
+        }
+    }
+}
 }
