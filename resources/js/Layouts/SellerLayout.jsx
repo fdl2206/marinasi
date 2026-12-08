@@ -32,6 +32,7 @@ export default function SellerLayout({
 }) {
     const { url = '', props } = usePage();
     const auth = props?.auth;
+    const sellerCounts = props?.sellerCounts ?? {};
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [userMenuOpen, setUserMenuOpen] = useState(false);
 
@@ -48,21 +49,21 @@ export default function SellerLayout({
             name: 'Antrean RFQ & SPH',
             href: '/seller/negotiations',
             icon: FileText,
-            badge: '3'
+            badge: sellerCounts.rfq ?? 0
         },
         {
             id: 'orders',
             name: 'Kelola Pesanan & PO',
             href: '/seller/orders',
             icon: Package,
-            badge: '5'
+            badge: sellerCounts.orders ?? 0
         },
         {
             id: 'invoices',
             name: 'Upload e-Faktur & BAST',
             href: '/seller/legality',
             icon: Receipt,
-            badge: '2'
+            badge: sellerCounts.invoices ?? 0
         },
         {
             id: 'catalog',
@@ -100,6 +101,24 @@ export default function SellerLayout({
             return url === '/seller/dashboard' || url === '/seller' || url === '/admin' || url === '/admin/dashboard';
         }
         return url.startsWith(itemHref);
+    };
+
+    const renderNavBadge = (badge, active) => {
+        if (badge === null || badge === undefined) {
+            return null;
+        }
+
+        return (
+            <span
+                className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                    active
+                        ? 'bg-white text-[#086f8e]'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                }`}
+            >
+                ({badge})
+            </span>
+        );
     };
 
     return (
@@ -211,13 +230,23 @@ export default function SellerLayout({
             {/* ========================================================= */}
             {/* MOBILE DRAWER (Only rendered on < lg screens)             */}
             {/* ========================================================= */}
-            {sidebarOpen && (
-                <div className="fixed inset-0 z-50 lg:hidden flex">
-                    <div
-                        className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity"
-                        onClick={() => setSidebarOpen(false)}
-                    />
-                    <div className="relative z-50 w-72 bg-white dark:bg-[#12161F] p-4 shadow-2xl overflow-y-auto space-y-4 flex flex-col justify-between">
+            <div
+                aria-hidden={!sidebarOpen}
+                className={`fixed inset-0 z-50 lg:hidden flex transition-all duration-300 ${
+                    sidebarOpen ? 'visible pointer-events-auto' : 'invisible pointer-events-none'
+                }`}
+            >
+                <div
+                    className={`fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity duration-300 ease-out ${
+                        sidebarOpen ? 'opacity-100' : 'opacity-0'
+                    }`}
+                    onClick={() => setSidebarOpen(false)}
+                />
+                <div
+                    className={`relative z-50 w-72 bg-white dark:bg-[#12161F] p-4 shadow-2xl overflow-y-auto space-y-4 flex flex-col justify-between transform transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                        sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+                    }`}
+                >
                         <div className="space-y-4">
                             <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
                                 <span className="text-xs font-bold uppercase text-slate-900 dark:text-white">Workspace Internal</span>
@@ -263,13 +292,7 @@ export default function SellerLayout({
                                                 <IconComponent className={`h-4 w-4 shrink-0 ${active ? 'text-white' : 'text-slate-400'}`} />
                                                 <span className="truncate">{item.name}</span>
                                             </div>
-                                            {item.badge && (
-                                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
-                                                    active ? 'bg-white text-[#086f8e]' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
-                                                }`}>
-                                                    ({item.badge})
-                                                </span>
-                                            )}
+                                            {renderNavBadge(item.badge, active)}
                                         </Link>
                                     );
                                 })}
@@ -290,7 +313,6 @@ export default function SellerLayout({
                         </div>
                     </div>
                 </div>
-            )}
 
             {/* ========================================================= */}
             {/* MAIN DASHBOARD CONTAINER: EXACT 12-COL GRID PROPORTIONS   */}
@@ -344,15 +366,7 @@ export default function SellerLayout({
                                                 <IconComponent className={`h-4 w-4 shrink-0 ${active ? 'text-white' : 'text-slate-400 dark:text-slate-400'}`} />
                                                 <span className="truncate">{item.name}</span>
                                             </div>
-                                            {item.badge && (
-                                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
-                                                    active
-                                                        ? 'bg-white text-[#086f8e]'
-                                                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
-                                                }`}>
-                                                    ({item.badge})
-                                                </span>
-                                            )}
+                                            {renderNavBadge(item.badge, active)}
                                         </Link>
                                     );
                                 })}
@@ -393,7 +407,7 @@ export default function SellerLayout({
                             </div>
                             <p className="text-[10px] text-slate-400">Perdagangan Barang dan Jasa</p>
                             <p className="text-[10px] text-slate-400 leading-relaxed pt-1 border-t border-slate-100 dark:border-slate-800">
-                                Jl. Cinangka Kavling 2, RT 03, RW 05 Kel. Pasir Wangi Kec. Ujung Berung<br />
+                                Jl. Cisangkan Kavling 2, RT 03, RW 05 Kel. Pasir Wangi Kec. Ujung Berung<br />
                                 (+62) 813-2077-7874
                             </p>
                         </div>
@@ -418,7 +432,7 @@ export default function SellerLayout({
             <footer className="mt-auto bg-[#0a2540] dark:bg-[#071d33] border-t border-[#12365c] text-white py-4 px-4 sm:px-6 lg:px-8 text-xs">
                 <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3 text-center md:text-left">
                     <div className="text-[11px] text-slate-300">
-                        Sistem Back-Office CV. PUTRA NUGRAHA &mdash; Jl. Palintang Kav. 2 Ujung Berung Bandung | Layanan Teknis &amp; Pengadaan: 081320777874
+                        Sistem Back-Office CV. PUTRA NUGRAHA &mdash; Jl. Cisangkan Kavling 2, RT 03, RW 05 Kel. Pasir Wangi Kec. Ujung Berung | Layanan Teknis &amp; Pengadaan: 081320777874
                     </div>
                     <div className="flex items-center gap-2 text-[11px] font-medium text-slate-400 shrink-0">
                         <span>Portal Vendor B2B &bull; Akses Internal</span>

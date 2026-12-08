@@ -127,7 +127,7 @@ export default function Register() {
                         {/* Bottom Fast Verification Box */}
                         <div className="pt-6 border-t border-slate-100 dark:border-slate-800/80">
                             <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed font-normal">
-                                <span className="text-slate-700 dark:text-slate-300 font-medium">Verifikasi Akun Cepat:</span> (+62) 813-2077-7874 | Jl. Cinangka Kavling 2, RT 03, RW 05 Kel. Pasir Wangi Kec. Ujung Berung
+                                <span className="text-slate-700 dark:text-slate-300 font-medium">Verifikasi Akun Cepat:</span> (+62) 813-2077-7874 | Jl. Cisangkan Kavling 2, RT 03, RW 05 Kel. Pasir Wangi Kec. Ujung Berung
                             </p>
                         </div>
                     </div>
@@ -348,7 +348,7 @@ export default function Register() {
             <footer className="w-full border-t border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#0C0D12] py-6 transition-colors duration-150">
                 <div className="max-w-7xl mx-auto px-6 sm:px-8 text-xs text-slate-500 dark:text-slate-400 text-center sm:text-left">
                     <p>
-                        Jl. Cinangka Kavling 2, RT 03, RW 05 Kel. Pasir Wangi Kec. Ujung Berung | Telp: (+62) 813-2077-7874
+                        Jl. Cisangkan Kavling 2, RT 03, RW 05 Kel. Pasir Wangi Kec. Ujung Berung | Telp: (+62) 813-2077-7874
                     </p>
                 </div>
             </footer>

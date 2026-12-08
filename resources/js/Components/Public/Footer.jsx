@@ -98,7 +98,7 @@ export default function Footer() {
                                 <div className="space-y-0.5">
                                     <div className="text-xs font-mono text-slate-500 dark:text-slate-400 uppercase">ALAMAT KANTOR</div>
                                     <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed max-w-sm">
-                                        Jl. Cisangka Kavling 2, RT 03, RW 05 Kel. Pasir Wangi Kec. Ujung Berung
+                                        Jl. Cisangkan Kavling 2, RT 03, RW 05 Kel. Pasir Wangi Kec. Ujung Berung
                                     </p>
                                 </div>
                             </div>

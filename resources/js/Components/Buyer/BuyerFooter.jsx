@@ -81,7 +81,7 @@ export default function BuyerFooter() {
                             <div className="flex items-start gap-2.5">
                                 <MapPin className="h-4 w-4 text-[#f59e0b] shrink-0 mt-0.5" />
                                 <p className="text-xs text-slate-400 leading-relaxed">
-                                    Jl. Cinangka Kavling 2, RT 03, RW 05 Kel. Pasir Wangi Kec. Ujung Berung
+                                    Jl. Cisangkan Kavling 2, RT 03, RW 05 Kel. Pasir Wangi Kec. Ujung Berung
                                 </p>
                             </div>
                             <p className="text-xs text-slate-400 leading-relaxed">

@@ -391,16 +391,18 @@ export default function SellerClientsIndex({
                         <span className="text-slate-500">
                             Menampilkan {paginatedClients.from || 0} - {paginatedClients.to || 0} dari {paginatedClients.total || 0} akun
                         </span>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-3">
                             {paginatedClients.prev_page_url ? (
-                                <Link href={paginatedClients.prev_page_url} className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171B26] inline-flex items-center gap-1">
-                                    <ChevronLeft className="h-3.5 w-3.5" /> Prev
+                                <Link href={paginatedClients.prev_page_url} className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171B26] inline-flex items-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition">
+                                    <ChevronLeft className="h-4 w-4 shrink-0" />
+                                    <span>Prev</span>
                                 </Link>
                             ) : <span />}
-                            <span className="font-semibold">{paginatedClients.current_page || 1} / {paginatedClients.last_page || 1}</span>
+                            <span className="px-2 font-semibold">{paginatedClients.current_page || 1} / {paginatedClients.last_page || 1}</span>
                             {paginatedClients.next_page_url ? (
-                                <Link href={paginatedClients.next_page_url} className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171B26] inline-flex items-center gap-1">
-                                    Next <ChevronRight className="h-3.5 w-3.5" />
+                                <Link href={paginatedClients.next_page_url} className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171B26] inline-flex items-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition">
+                                    <span>Next</span>
+                                    <ChevronRight className="h-4 w-4 shrink-0" />
                                 </Link>
                             ) : <span />}
                         </div>

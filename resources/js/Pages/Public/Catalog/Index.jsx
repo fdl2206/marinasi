@@ -454,15 +454,15 @@ export default function CatalogIndex({ products = [], categories = [], filters =
                             {/* Pagination */}
                             {pagination.last_page > 1 && (
                                 <nav
-                                    className="flex items-center justify-between rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171B26] px-4 py-3 text-xs text-slate-600 dark:text-slate-300 shadow-sm"
+                                    className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171B26] px-4 sm:px-5 py-3.5 text-xs text-slate-600 dark:text-slate-300 shadow-sm"
                                     aria-label="Pagination katalog"
                                 >
                                     {paginationLinks.previous ? (
                                         <Link
                                             href={paginationLinks.previous}
-                                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-500 font-semibold transition"
+                                            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-500 font-semibold transition"
                                         >
-                                            <ChevronLeft className="h-3.5 w-3.5" />
+                                            <ChevronLeft className="h-4 w-4 shrink-0" />
                                             <span>Sebelumnya</span>
                                         </Link>
                                     ) : (
@@ -474,10 +474,10 @@ export default function CatalogIndex({ products = [], categories = [], filters =
                                     {paginationLinks.next ? (
                                         <Link
                                             href={paginationLinks.next}
-                                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-500 font-semibold transition"
+                                            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-500 font-semibold transition"
                                         >
                                             <span>Berikutnya</span>
-                                            <ChevronRight className="h-3.5 w-3.5" />
+                                            <ChevronRight className="h-4 w-4 shrink-0" />
                                         </Link>
                                     ) : (
                                         <span />

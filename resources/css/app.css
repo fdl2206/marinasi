@@ -4,7 +4,6 @@
 
 html {
     scroll-behavior: smooth;
-    max-width: 100%;
     overflow-x: clip;
 }
 
@@ -20,8 +19,6 @@ html:not(.dark) {
 
 body {
     min-height: 100vh;
-    max-width: 100%;
-    overflow-x: clip;
 }
 
 /* ========================================================= */

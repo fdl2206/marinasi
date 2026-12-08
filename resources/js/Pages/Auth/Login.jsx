@@ -1,24 +1,17 @@
 import { useState } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Eye, EyeOff, Building2, Store } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import ThemeToggle from '@/Components/Common/ThemeToggle';
 import ApplicationLogo from '@/Components/ApplicationLogo';
 
 export default function Login({ status, canResetPassword }) {
     const [showPassword, setShowPassword] = useState(false);
-    const [role, setRole] = useState('buyer'); // 'buyer' (klien) or 'seller' (rekanan/internal)
 
     const { data, setData, post, processing, errors, reset } = useForm({
         email: '',
         password: '',
         remember: false,
-        portal: 'buyer',
     });
-
-    const handleRoleSwitch = (selectedRole) => {
-        setRole(selectedRole);
-        setData('portal', selectedRole);
-    };
 
     const submit = (e) => {
         e.preventDefault();
@@ -30,7 +23,7 @@ export default function Login({ status, canResetPassword }) {
 
     return (
         <div className="min-h-screen bg-slate-50 dark:bg-[#12161F] text-slate-900 dark:text-slate-100 font-sans antialiased selection:bg-blue-600 selection:text-white flex flex-col justify-between transition-colors duration-150">
-            <Head title={role === 'buyer' ? 'Masuk Klien B2B' : 'Masuk Rekanan & Mitra B2B'} />
+            <Head title="Masuk Portal — CV. Putra Nugraha" />
 
             {/* TOP HEADER */}
             <header className="w-full border-b border-slate-200 dark:border-slate-800/80 bg-white/95 dark:bg-[#12161F]/95 backdrop-blur-md sticky top-0 z-50 transition-colors duration-150">
@@ -63,68 +56,32 @@ export default function Login({ status, canResetPassword }) {
                         <div>
                             <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/20 text-blue-700 dark:text-blue-400 text-xs font-semibold font-mono tracking-wide">
                                 <span className="h-1.5 w-1.5 rounded-full bg-blue-500 dark:bg-blue-400" />
-                                {role === 'buyer'
-                                    ? 'PORTAL KLIEN & E-PROCUREMENT RESMI'
-                                    : 'PORTAL REKANAN & RANTAI PASOK CV'}
+                                PORTAL KLIEN &amp; MITRA B2B RESMI
                             </span>
                         </div>
 
-                        {/* Dynamic Heading based on Role */}
-                        <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold text-slate-900 dark:text-white leading-[1.3] tracking-normal transition-all duration-200">
-                            {role === 'buyer'
-                                ? 'Kelola Pengadaan Hardware & Jaringan Bisnis Lebih Cepat'
-                                : 'Pusat Manajemen Logistik, Katalog & Pengadaan Mitra'}
+                        {/* Heading */}
+                        <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold text-slate-900 dark:text-white leading-[1.3] tracking-normal">
+                            Kelola Pengadaan Hardware &amp; Jaringan Bisnis Lebih Cepat
                         </h1>
 
                         {/* Description */}
-                        <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed max-w-lg font-normal transition-all duration-200">
-                            {role === 'buyer'
-                                ? 'Kelola kebutuhan pengadaan bisnis, dokumen, dan pesanan perusahaan Anda melalui portal klien resmi kami.'
-                                : 'Akses khusus tim dan rekanan CV. Putra Nugraha untuk pemrosesan PO, pembaruan stok perangkat, dan kelengkapan administrasi tender.'}
+                        <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed max-w-lg font-normal">
+                            Masuk menggunakan satu portal terpadu untuk mengakses dashboard klien B2B maupun manajemen operasional CV. Putra Nugraha sesuai peran akun Anda.
                         </p>
                     </div>
 
                     {/* RIGHT COLUMN: Form Card */}
                     <div className="lg:col-span-5 flex justify-center lg:justify-end">
                         <div className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white dark:bg-[#171B26]/90 p-7 sm:p-10 shadow-xl dark:shadow-2xl space-y-6 transition-colors duration-150">
-                            
-                            {/* Segmented Role Switcher */}
-                            <div className="grid grid-cols-2 p-1.5 rounded-xl bg-slate-100 dark:bg-[#12161F] border border-slate-200 dark:border-slate-800 text-xs font-semibold">
-                                <button
-                                    type="button"
-                                    onClick={() => handleRoleSwitch('buyer')}
-                                    className={`py-2 px-3 rounded-lg flex items-center justify-center gap-2 transition-all ${
-                                        role === 'buyer'
-                                            ? 'bg-blue-600 text-white shadow-sm'
-                                            : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                                    }`}
-                                >
-                                    <Building2 className="h-3.5 w-3.5" />
-                                    <span>Klien B2B</span>
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => handleRoleSwitch('seller')}
-                                    className={`py-2 px-3 rounded-lg flex items-center justify-center gap-2 transition-all ${
-                                        role === 'seller'
-                                            ? 'bg-blue-600 text-white shadow-sm'
-                                            : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                                    }`}
-                                >
-                                    <Store className="h-3.5 w-3.5" />
-                                    <span>Rekanan / Tim CV</span>
-                                </button>
-                            </div>
 
                             {/* Card Header */}
                             <div className="space-y-1.5">
                                 <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white tracking-normal">
-                                    {role === 'buyer' ? 'Masuk Klien B2B' : 'Masuk Rekanan / Tim CV'}
+                                    Masuk ke Portal
                                 </h2>
                                 <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
-                                    {role === 'buyer'
-                                        ? 'Masuk menggunakan akun perusahaan atau instansi Anda.'
-                                        : 'Gunakan kredensial resmi rekanan / internal Anda.'}
+                                    Gunakan email dan kata sandi akun terdaftar. Sistem akan mengenali peran Anda secara otomatis.
                                 </p>
                             </div>
 
@@ -147,7 +104,7 @@ export default function Login({ status, canResetPassword }) {
                                         type="email"
                                         name="email"
                                         value={data.email}
-                                        placeholder={role === 'buyer' ? 'nama@perusahaan.co.id' : 'rekanan@putranugraha.com'}
+                                        placeholder="nama@perusahaan.co.id"
                                         autoComplete="username"
                                         onChange={(e) => setData('email', e.target.value)}
                                         className="w-full rounded-xl border border-slate-300 dark:border-slate-700/80 bg-slate-50 dark:bg-[#12161F] px-4 py-3 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:border-blue-500 focus:bg-white dark:focus:bg-[#12161F] focus:ring-1 focus:ring-blue-500 focus:outline-none transition-colors"
@@ -213,7 +170,7 @@ export default function Login({ status, canResetPassword }) {
                                         disabled={processing}
                                         className="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 font-semibold text-white text-sm shadow-lg shadow-blue-600/30 transition-all hover:-translate-y-0.5 disabled:opacity-50 disabled:pointer-events-none"
                                     >
-                                        {processing ? 'Memproses Masuk...' : `Masuk ${role === 'buyer' ? 'Klien' : 'Rekanan'}`}
+                                        {processing ? 'Memproses Masuk...' : 'Masuk'}
                                     </button>
                                 </div>
 
@@ -232,29 +189,13 @@ export default function Login({ status, canResetPassword }) {
                                     </a>
                                 </div>
                                 <div className="text-slate-600 dark:text-slate-400 pt-1">
-                                    {role === 'buyer' ? (
-                                        <>
-                                            Belum terdaftar sebagai klien rekanan?{' '}
-                                            <Link
-                                                href="/register"
-                                                className="text-blue-600 hover:text-blue-700 dark:text-white dark:hover:text-blue-400 font-semibold transition-colors"
-                                            >
-                                                Daftar Akun Baru
-                                            </Link>
-                                        </>
-                                    ) : (
-                                        <>
-                                            Kemitraan pengadaan baru?{' '}
-                                            <a
-                                                href="https://wa.me/6281320777874?text=Halo%20CV%20Putra%20Nugraha,%20saya%20tertarik%20menjadi%20rekanan%20resmi"
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="text-blue-600 hover:text-blue-700 dark:text-white dark:hover:text-blue-400 font-semibold transition-colors"
-                                            >
-                                                Hubungi Tim Kemitraan
-                                            </a>
-                                        </>
-                                    )}
+                                    Belum terdaftar sebagai klien B2B?{' '}
+                                    <Link
+                                        href="/register"
+                                        className="text-blue-600 hover:text-blue-700 dark:text-white dark:hover:text-blue-400 font-semibold transition-colors"
+                                    >
+                                        Daftar Akun Baru
+                                    </Link>
                                 </div>
                             </div>
 
@@ -268,7 +209,7 @@ export default function Login({ status, canResetPassword }) {
             <footer className="w-full border-t border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#0C0D12] py-6 transition-colors duration-150">
                 <div className="max-w-7xl mx-auto px-6 sm:px-8 text-xs text-slate-500 dark:text-slate-400 text-center sm:text-left">
                     <p>
-                        Jl. Cinangka Kavling 2, RT 03, RW 05 Kel. Pasir Wangi Kec. Ujung Berung | Telp: (+62) 813-2077-7874
+                        Jl. Cisangkan Kavling 2, RT 03, RW 05 Kel. Pasir Wangi Kec. Ujung Berung | Telp: (+62) 813-2077-7874
                     </p>
                 </div>
             </footer>

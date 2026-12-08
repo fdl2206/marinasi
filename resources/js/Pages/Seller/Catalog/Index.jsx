@@ -832,24 +832,24 @@ export default function SellerCatalogIndex({
                             Menampilkan {paginatedProducts.from || 0} - {paginatedProducts.to || 0} dari {paginatedProducts.total || 0} item katalog
                         </div>
 
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-2.5">
                             {paginatedProducts.prev_page_url ? (
                                 <Link
                                     href={paginatedProducts.prev_page_url}
                                     preserveScroll
-                                    className="h-8 px-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171B26] text-slate-600 dark:text-slate-300 flex items-center gap-1 hover:bg-slate-50"
+                                    className="h-8 px-3.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171B26] text-slate-600 dark:text-slate-300 inline-flex items-center gap-2 hover:bg-slate-50"
                                 >
-                                    <ChevronLeft className="h-4 w-4" />
+                                    <ChevronLeft className="h-4 w-4 shrink-0" />
                                     <span>Prev</span>
                                 </Link>
                             ) : (
-                                <span className="h-8 px-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-[#171B26]/50 text-slate-400 flex items-center gap-1 opacity-50">
-                                    <ChevronLeft className="h-4 w-4" />
+                                <span className="h-8 px-3.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-[#171B26]/50 text-slate-400 inline-flex items-center gap-2 opacity-50">
+                                    <ChevronLeft className="h-4 w-4 shrink-0" />
                                     <span>Prev</span>
                                 </span>
                             )}
 
-                            <span className="px-2.5 text-slate-600 dark:text-slate-300 font-semibold">
+                            <span className="px-3 text-slate-600 dark:text-slate-300 font-semibold">
                                 {paginatedProducts.current_page || 1} / {paginatedProducts.last_page || 1}
                             </span>
 
@@ -857,15 +857,15 @@ export default function SellerCatalogIndex({
                                 <Link
                                     href={paginatedProducts.next_page_url}
                                     preserveScroll
-                                    className="h-8 px-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171B26] text-slate-600 dark:text-slate-300 flex items-center gap-1 hover:bg-slate-50"
+                                    className="h-8 px-3.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171B26] text-slate-600 dark:text-slate-300 inline-flex items-center gap-2 hover:bg-slate-50"
                                 >
                                     <span>Next</span>
-                                    <ChevronRight className="h-4 w-4" />
+                                    <ChevronRight className="h-4 w-4 shrink-0" />
                                 </Link>
                             ) : (
-                                <span className="h-8 px-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-[#171B26]/50 text-slate-400 flex items-center gap-1 opacity-50">
+                                <span className="h-8 px-3.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-[#171B26]/50 text-slate-400 inline-flex items-center gap-2 opacity-50">
                                     <span>Next</span>
-                                    <ChevronRight className="h-4 w-4" />
+                                    <ChevronRight className="h-4 w-4 shrink-0" />
                                 </span>
                             )}
                         </div>
@@ -897,8 +897,19 @@ export default function SellerCatalogIndex({
 
                         <form onSubmit={handleProductSubmit} className="p-6 space-y-4 text-xs max-h-[80vh] overflow-y-auto">
                             {activeCategories.length === 0 && !editingProduct && (
-                                <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300">
-                                    Belum ada kategori aktif. Silakan tambahkan kategori terlebih dahulu melalui tombol <strong>Kelola Kategori</strong>.
+                                <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 leading-relaxed">
+                                    Belum ada kategori aktif. Silakan tambahkan kategori terlebih dahulu melalui tombol{' '}
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setIsProductModalOpen(false);
+                                            openCategoryModal();
+                                        }}
+                                        className="inline font-bold underline decoration-amber-600/80 dark:decoration-amber-400/80 underline-offset-2 hover:text-amber-950 dark:hover:text-amber-100 transition cursor-pointer"
+                                    >
+                                        Kelola Kategori
+                                    </button>{' '}
+                                    di samping tombol <strong>Tambah Produk / Jasa</strong>.
                                 </div>
                             )}
 
