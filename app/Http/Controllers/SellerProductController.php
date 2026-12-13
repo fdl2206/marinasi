@@ -26,9 +26,11 @@ class SellerProductController extends Controller
             'category_id' => ['nullable', 'integer', 'exists:categories,id'],
             'type' => ['nullable', 'in:goods,service'],
             'stock_status' => ['nullable', 'in:all,ready,critical,out_of_stock,unknown'],
+            'publish_status' => ['nullable', 'in:all,active,inactive'],
         ]);
 
         $stockStatus = $filters['stock_status'] ?? 'all';
+        $publishStatus = $filters['publish_status'] ?? 'all';
 
         return Inertia::render('Seller/Catalog/Index', [
             'products' => Product::query()->with(['category', 'images'])
@@ -41,13 +43,16 @@ class SellerProductController extends Controller
                 ->when($stockStatus === 'critical', fn ($query) => $query->where('type', 'goods')->whereNotNull('stock_quantity')->where('stock_quantity', '>', 0)->where('stock_quantity', '<=', 2))
                 ->when($stockStatus === 'out_of_stock', fn ($query) => $query->where('type', 'goods')->whereNotNull('stock_quantity')->where('stock_quantity', '<=', 0))
                 ->when($stockStatus === 'unknown', fn ($query) => $query->where('type', 'goods')->whereNull('stock_quantity'))
-                ->latest('id')->paginate(15)->withQueryString(),
+                ->when($publishStatus === 'active', fn ($query) => $query->where('is_active', true))
+                ->when($publishStatus === 'inactive', fn ($query) => $query->where('is_active', false))
+                ->orderByDesc('is_active')->latest('id')->paginate(15)->withQueryString(),
             'categories' => Category::query()->withCount('products')->orderBy('name')->get(),
             'filters' => [
                 'search' => $filters['search'] ?? '',
                 'category_id' => isset($filters['category_id']) ? (int) $filters['category_id'] : null,
                 'type' => $filters['type'] ?? '',
                 'stock_status' => $stockStatus,
+                'publish_status' => $publishStatus,
             ],
             'stats' => [
                 'total' => Product::query()->count(),

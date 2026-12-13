@@ -296,6 +296,37 @@ class SellerCatalogTest extends TestCase
         $this->getJson('/katalog/'.$product->id)->assertOk()->assertJsonPath('product.id', $product->id);
     }
 
+    public function test_seller_catalog_orders_active_products_first_and_filters_by_publish_status(): void
+    {
+        $active = Product::factory()->create(['is_active' => true, 'name' => 'Aktif Awal']);
+        $inactive = Product::factory()->create(['is_active' => false, 'name' => 'Draft Baru']);
+
+        $this->actingAs(User::factory()->seller()->create());
+
+        $this->get('/seller/catalog')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('products.data.0.id', $active->id)
+                ->where('products.data.1.id', $inactive->id));
+
+        $this->get('/seller/catalog?publish_status=active')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->has('products.data', 1)
+                ->where('products.data.0.id', $active->id)
+                ->where('filters.publish_status', 'active'));
+
+        $this->get('/seller/catalog?publish_status=inactive')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->has('products.data', 1)
+                ->where('products.data.0.id', $inactive->id)
+                ->where('filters.publish_status', 'inactive'));
+
+        $this->get('/seller/catalog?publish_status=invalid')
+            ->assertSessionHasErrors('publish_status');
+    }
+
     private function image(): File
     {
         return UploadedFile::fake()->createWithContent('photo.png', base64_decode(
