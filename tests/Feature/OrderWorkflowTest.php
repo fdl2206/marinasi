@@ -45,7 +45,7 @@ class OrderWorkflowTest extends TestCase
         }
 
         $this->assertDatabaseCount('orders', 0);
-        $this->assertSame('5.000', $product->fresh()->stock_quantity);
+        $this->assertSame(5, $product->fresh()->stock_quantity);
     }
 
     public function test_verified_buyer_can_direct_checkout_goods_and_service_with_stock_deduction_and_snapshots(): void
@@ -113,7 +113,7 @@ class OrderWorkflowTest extends TestCase
         $this->assertSame('Dinas Kominfo Kota Bandung', $order->company_name);
         $this->assertCount(2, $order->items);
         $this->assertCount(1, $order->statusHistories);
-        $this->assertSame('8.000', $goods->fresh()->stock_quantity);
+        $this->assertSame(8, $goods->fresh()->stock_quantity);
         $this->assertNull($service->fresh()->stock_quantity);
         $this->assertDatabaseCount('cart_items', 0);
 
@@ -144,7 +144,7 @@ class OrderWorkflowTest extends TestCase
         $this->actingAs($buyer)->post('/buyer/checkout', $payload)->assertSessionHasNoErrors();
 
         $this->assertDatabaseCount('orders', 1);
-        $this->assertSame('3.000', $product->fresh()->stock_quantity);
+        $this->assertSame(3, $product->fresh()->stock_quantity);
     }
 
     public function test_direct_checkout_rejects_unpriced_products_and_insufficient_stock(): void
@@ -175,7 +175,7 @@ class OrderWorkflowTest extends TestCase
         ])->assertSessionHasErrors('cart_item_ids');
 
         $this->assertDatabaseCount('orders', 0);
-        $this->assertSame('1.000', $scarce->fresh()->stock_quantity);
+        $this->assertSame(1, $scarce->fresh()->stock_quantity);
     }
 
     public function test_seller_advances_order_strictly_one_stage_at_a_time_and_requires_tracking_at_shipping(): void
@@ -279,7 +279,7 @@ class OrderWorkflowTest extends TestCase
         ])->assertSessionHasNoErrors();
 
         $order1 = Order::query()->latest('id')->firstOrFail();
-        $this->assertSame('8.000', $product->fresh()->stock_quantity);
+        $this->assertSame(8, $product->fresh()->stock_quantity);
 
         $this->actingAs($seller)
             ->post('/seller/orders/'.$order1->id.'/status', ['target_status' => Order::STATUS_DP_VERIFICATION])
@@ -294,7 +294,7 @@ class OrderWorkflowTest extends TestCase
         $order1->refresh();
         $this->assertSame(Order::STATUS_CANCELLED, $order1->status);
         $this->assertSame('Revisi anggaran pengadaan dari instansi', $order1->cancellation_reason);
-        $this->assertSame('10.000', $product->fresh()->stock_quantity);
+        $this->assertSame(10, $product->fresh()->stock_quantity);
 
         // Order #2: once in unit_preparation -> CANNOT be cancelled by Buyer or Seller
         $cart2 = CartItem::query()->create(['user_id' => $buyer->id, 'product_id' => $product->id, 'quantity' => 3]);
@@ -320,7 +320,7 @@ class OrderWorkflowTest extends TestCase
             ->assertSessionHasErrors('status');
 
         $this->assertSame(Order::STATUS_UNIT_PREPARATION, $order2->fresh()->status);
-        $this->assertSame('7.000', $product->fresh()->stock_quantity);
+        $this->assertSame(7, $product->fresh()->stock_quantity);
     }
 
     public function test_buyer_cannot_view_or_cancel_another_buyers_order_and_cannot_advance_status(): void
