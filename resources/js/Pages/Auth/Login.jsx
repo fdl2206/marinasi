@@ -1,8 +1,18 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Eye, EyeOff } from 'lucide-react';
+import { AlertTriangle, Eye, EyeOff } from 'lucide-react';
 import ThemeToggle from '@/Components/Common/ThemeToggle';
 import ApplicationLogo from '@/Components/ApplicationLogo';
+
+const formatCountdown = (totalSeconds) => {
+    if (totalSeconds >= 60) {
+        const mins = Math.floor(totalSeconds / 60);
+        const secs = totalSeconds % 60;
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    return `${totalSeconds} detik`;
+};
 
 export default function Login({ status, canResetPassword }) {
     const [showPassword, setShowPassword] = useState(false);
@@ -13,8 +23,30 @@ export default function Login({ status, canResetPassword }) {
         remember: false,
     });
 
+    const [lockoutSeconds, setLockoutSeconds] = useState(() => Number(errors.lockout_seconds) || 0);
+
+    useEffect(() => {
+        setLockoutSeconds(Number(errors.lockout_seconds) || 0);
+    }, [errors.lockout_seconds, errors.email]);
+
+    useEffect(() => {
+        if (lockoutSeconds <= 0) {
+            return undefined;
+        }
+
+        const timer = setInterval(() => {
+            setLockoutSeconds((prev) => (prev > 1 ? prev - 1 : 0));
+        }, 1000);
+
+        return () => clearInterval(timer);
+    }, [lockoutSeconds > 0]);
+
     const submit = (e) => {
         e.preventDefault();
+
+        if (lockoutSeconds > 0) {
+            return;
+        }
 
         post(route('login'), {
             onFinish: () => reset('password'),
@@ -89,6 +121,30 @@ export default function Login({ status, canResetPassword }) {
                             {status && (
                                 <div className="p-3 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-xs">
                                     {status}
+                                </div>
+                            )}
+
+                            {lockoutSeconds > 0 && (
+                                <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs space-y-2">
+                                    <div className="flex items-start gap-2.5">
+                                        <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+                                        <div className="space-y-1">
+                                            <p className="font-semibold">
+                                                Login dikunci sementara ({formatCountdown(lockoutSeconds)})
+                                            </p>
+                                            <p className="text-amber-700 dark:text-amber-300/90 leading-relaxed">
+                                                Terlalu banyak percobaan masuk yang gagal berulang kali. Tunggu hingga hitung mundur selesai atau atur ulang kata sandi Anda.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <Link
+                                            href={route('password.request') + (data.email ? '?email=' + encodeURIComponent(data.email) : '')}
+                                            className="inline-flex items-center font-semibold text-amber-900 dark:text-amber-200 hover:underline"
+                                        >
+                                            Reset Kata Sandi Sekarang →
+                                        </Link>
+                                    </div>
                                 </div>
                             )}
 
@@ -169,10 +225,14 @@ export default function Login({ status, canResetPassword }) {
                                 <div className="pt-2">
                                     <button
                                         type="submit"
-                                        disabled={processing}
+                                        disabled={processing || lockoutSeconds > 0}
                                         className="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 font-semibold text-white text-sm shadow-lg shadow-blue-600/30 transition-all hover:-translate-y-0.5 disabled:opacity-50 disabled:pointer-events-none"
                                     >
-                                        {processing ? 'Memproses Masuk...' : 'Masuk'}
+                                        {processing
+                                            ? 'Memproses Masuk...'
+                                            : lockoutSeconds > 0
+                                              ? `Tunggu (${formatCountdown(lockoutSeconds)})`
+                                              : 'Masuk'}
                                     </button>
                                 </div>
 

@@ -7,8 +7,13 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import { KeyRound } from 'lucide-react';
 
 export default function ForgotPassword({ status }) {
+    const initialEmail =
+        typeof window !== 'undefined'
+            ? new URLSearchParams(window.location.search).get('email') || ''
+            : '';
+
     const { data, setData, post, processing, errors } = useForm({
-        email: '',
+        email: initialEmail,
     });
 
     const submit = (e) => {
