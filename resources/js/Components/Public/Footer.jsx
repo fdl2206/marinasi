@@ -22,46 +22,20 @@ export default function Footer() {
 
                         {/* Category Tags */}
                         <div className="pt-2 flex flex-wrap gap-2 text-xs font-mono">
-                            <a 
-                                href="#layanan"
-                                onClick={(e) => {
-                                    e.preventDefault();
-                                    document.querySelector('#layanan')?.scrollIntoView({ behavior: 'smooth' });
-                                }}
-                                className="px-3 py-1 rounded-md bg-white border border-slate-200 text-slate-700 hover:text-slate-900 hover:border-slate-300 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:text-white dark:hover:border-slate-700 transition shadow-sm"
-                            >
-                                Hardware Enterprise
-                            </a>
-                            <a 
-                                href="#layanan"
-                                onClick={(e) => {
-                                    e.preventDefault();
-                                    document.querySelector('#layanan')?.scrollIntoView({ behavior: 'smooth' });
-                                }}
-                                className="px-3 py-1 rounded-md bg-white border border-slate-200 text-slate-700 hover:text-slate-900 hover:border-slate-300 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:text-white dark:hover:border-slate-700 transition shadow-sm"
-                            >
-                                Jaringan &amp; Fiber Optic
-                            </a>
-                            <a 
-                                href="#layanan"
-                                onClick={(e) => {
-                                    e.preventDefault();
-                                    document.querySelector('#layanan')?.scrollIntoView({ behavior: 'smooth' });
-                                }}
-                                className="px-3 py-1 rounded-md bg-white border border-slate-200 text-slate-700 hover:text-slate-900 hover:border-slate-300 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:text-white dark:hover:border-slate-700 transition shadow-sm"
-                            >
-                                Maintenance SLA
-                            </a>
-                            <a 
-                                href="#layanan"
-                                onClick={(e) => {
-                                    e.preventDefault();
-                                    document.querySelector('#layanan')?.scrollIntoView({ behavior: 'smooth' });
-                                }}
-                                className="px-3 py-1 rounded-md bg-white border border-slate-200 text-slate-700 hover:text-slate-900 hover:border-slate-300 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:text-white dark:hover:border-slate-700 transition shadow-sm"
-                            >
-                                Suku Cadang Resmi
-                            </a>
+                            {[
+                                'Hardware Enterprise',
+                                'Jaringan & Fiber Optic',
+                                'Maintenance SLA',
+                                'Suku Cadang Resmi',
+                            ].map((tag) => (
+                                <Link
+                                    key={tag}
+                                    href="/#layanan"
+                                    className="px-3 py-1 rounded-md bg-white border border-slate-200 text-slate-700 hover:text-slate-900 hover:border-slate-300 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:text-white dark:hover:border-slate-700 transition shadow-sm"
+                                >
+                                    {tag}
+                                </Link>
+                            ))}
                         </div>
                     </div>
 

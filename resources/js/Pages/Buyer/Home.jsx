@@ -378,16 +378,19 @@ export default function BuyerHome({
                                     {/* Sort Dropdown */}
                                     <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
                                         <span className="shrink-0 font-medium">Urutkan berdasarkan:</span>
-                                        <select
-                                            value={selectedSort}
-                                            onChange={(e) => handleSelectSort(e.target.value)}
-                                            className="h-8 px-2.5 pr-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#12161F] text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-[#086f8e] cursor-pointer"
-                                        >
-                                            <option value="newest">Terkait</option>
-                                            <option value="price_asc">Harga: Terendah</option>
-                                            <option value="price_desc">Harga: Tertinggi</option>
-                                            <option value="ready_stock">Ready Stock</option>
-                                        </select>
+                                        <div className="relative">
+                                            <select
+                                                value={selectedSort}
+                                                onChange={(e) => handleSelectSort(e.target.value)}
+                                                className="h-8 appearance-none bg-none pl-3 pr-9 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#12161F] text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-[#086f8e] cursor-pointer"
+                                            >
+                                                <option value="newest">Terkait</option>
+                                                <option value="price_asc">Harga: Terendah</option>
+                                                <option value="price_desc">Harga: Tertinggi</option>
+                                                <option value="ready_stock">Ready Stock</option>
+                                            </select>
+                                            <ChevronDown className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
+                                        </div>
                                     </div>
 
                                     {/* Count & View Switcher */}

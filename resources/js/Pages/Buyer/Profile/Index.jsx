@@ -1,13 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import {
-    Building2,
-    LayoutDashboard,
-    Package,
-    FileText,
-    Receipt,
-    Wrench,
-    LogOut,
     Check,
     CheckCircle2,
     Clock,
@@ -21,9 +14,11 @@ import {
     Lock,
     User,
     X,
+    ChevronDown,
 } from 'lucide-react';
 import BuyerNavbar from '@/Components/Buyer/BuyerNavbar';
 import BuyerFooter from '@/Components/Buyer/BuyerFooter';
+import BuyerSidebar from '@/Components/Buyer/BuyerSidebar';
 import Modal from '@/Components/Modal';
 
 const DOCUMENT_TYPE_OPTIONS = [
@@ -125,15 +120,6 @@ export default function ProfileIndex({
 
     const addresses = Array.isArray(serverAddresses) ? serverAddresses : [];
 
-    const sidebarMenuItems = [
-        { id: 'overview', label: 'Ringkasan Dashboard', icon: LayoutDashboard, href: '/buyer/dashboard' },
-        { id: 'orders', label: 'Riwayat Pesanan & Pengiriman', icon: Package, href: '/buyer/orders' },
-        { id: 'rfq', label: 'Status Pengajuan RFQ / SPH', icon: FileText, href: '/buyer/quotations' },
-        { id: 'invoices', label: 'Dokumen & Faktur Pajak', icon: Receipt, href: '/buyer/invoices' },
-        { id: 'services', label: 'Jadwal Instalasi & Tiket Servis', icon: Wrench, href: '/buyer/services' },
-        { id: 'company', label: 'Profil Perusahaan & Verifikasi', icon: Building2, href: '/buyer/profile' },
-    ];
-
     const handleSaveProfile = (e) => {
         e.preventDefault();
         setIsSaved(false);
@@ -211,60 +197,11 @@ export default function ProfileIndex({
 
             <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                    {/* LEFT SIDEBAR */}
-                    <aside className="lg:col-span-3 space-y-5">
-                        <div className="rounded-2xl bg-[#0a2540] p-4 sm:p-5 space-y-2.5 text-white shadow-sm border border-[#0a2540]">
-                            <div className="flex items-center gap-2 text-slate-300 text-[10px] font-bold uppercase tracking-wider">
-                                <Building2 className="h-3.5 w-3.5 text-white" />
-                                <span>Akun Pembeli</span>
-                            </div>
-
-                            <div className="space-y-0.5">
-                                <h2 className="text-sm sm:text-base font-bold text-white leading-tight">
-                                    {profileForm.data.company_name || initialName || 'Akun Pembeli'}
-                                </h2>
-                                <p className="text-xs text-slate-300 truncate">
-                                    PIC: {initialName || 'Belum diisi'}
-                                </p>
-                                <p className="text-[11px] text-slate-400 truncate">
-                                    {initialEmail}
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171B26] p-2 space-y-1 shadow-sm">
-                            {sidebarMenuItems.map((item) => {
-                                const IconComponent = item.icon;
-                                const isActive = item.id === 'company';
-                                return (
-                                    <Link
-                                        key={item.id}
-                                        href={item.href}
-                                        className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all text-left ${
-                                            isActive
-                                                ? 'bg-[#086f8e] text-white shadow-md'
-                                                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
-                                        }`}
-                                    >
-                                        <IconComponent className={`h-4 w-4 shrink-0 ${isActive ? 'text-white' : 'text-slate-400'}`} />
-                                        <span className="truncate">{item.label}</span>
-                                    </Link>
-                                );
-                            })}
-                        </div>
-
-                        <div className="pt-1 px-1">
-                            <Link
-                                href="/logout"
-                                method="post"
-                                as="button"
-                                className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer"
-                            >
-                                <LogOut className="h-3.5 w-3.5" />
-                                <span>Keluar Akun</span>
-                            </Link>
-                        </div>
-                    </aside>
+                    <BuyerSidebar
+                        active="company"
+                        companyNameOverride={profileForm.data.company_name || initialName || null}
+                        showEmail
+                    />
 
                     {/* RIGHT CONTENT */}
                     <div className="lg:col-span-9 space-y-6">
@@ -370,17 +307,20 @@ export default function ProfileIndex({
                                                 key={index}
                                                 className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center p-3 rounded-xl bg-slate-50 dark:bg-[#0C0D12] border border-slate-200 dark:border-slate-800"
                                             >
-                                                <select
-                                                    value={docRow.document_type}
-                                                    onChange={(e) => updateDocumentRow(index, 'document_type', e.target.value)}
-                                                    className="sm:col-span-5 h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#171B26] text-slate-900 dark:text-white text-xs"
-                                                >
-                                                    {DOCUMENT_TYPE_OPTIONS.map((opt) => (
-                                                        <option key={opt.value} value={opt.value}>
-                                                            {opt.label}
-                                                        </option>
-                                                    ))}
-                                                </select>
+                                                <div className="relative sm:col-span-5">
+                                                    <select
+                                                        value={docRow.document_type}
+                                                        onChange={(e) => updateDocumentRow(index, 'document_type', e.target.value)}
+                                                        className="w-full h-9 appearance-none bg-none pl-3 pr-9 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#171B26] text-slate-900 dark:text-white text-xs focus:outline-none focus:border-[#086f8e]"
+                                                    >
+                                                        {DOCUMENT_TYPE_OPTIONS.map((opt) => (
+                                                            <option key={opt.value} value={opt.value}>
+                                                                {opt.label}
+                                                            </option>
+                                                        ))}
+                                                    </select>
+                                                    <ChevronDown className="w-4 h-4 text-slate-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
+                                                </div>
 
                                                 <input
                                                     type="file"

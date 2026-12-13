@@ -23,24 +23,25 @@ export default function Login({ status, canResetPassword }) {
 
     return (
         <div className="min-h-screen bg-slate-50 dark:bg-[#12161F] text-slate-900 dark:text-slate-100 font-sans antialiased selection:bg-blue-600 selection:text-white flex flex-col justify-between transition-colors duration-150">
-            <Head title="Masuk Portal — CV. Putra Nugraha" />
+            <Head title="Masuk Portal" />
 
             {/* TOP HEADER */}
             <header className="w-full border-b border-slate-200 dark:border-slate-800/80 bg-white/95 dark:bg-[#12161F]/95 backdrop-blur-md sticky top-0 z-50 transition-colors duration-150">
-                <div className="mx-auto flex max-w-7xl items-center justify-between px-6 sm:px-8 h-20">
+                <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 sm:px-8 h-20">
                     {/* Brand Identity / Logo */}
-                    <Link href="/" className="flex items-center">
-                        <ApplicationLogo className="h-9 sm:h-10 w-auto" />
+                    <Link href="/" className="flex items-center min-w-0 shrink-0">
+                        <ApplicationLogo className="h-8 sm:h-10 w-auto" />
                     </Link>
 
                     {/* Right side: ThemeToggle + Back to Comprof */}
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
                         <ThemeToggle />
                         <Link
                             href="/"
-                            className="inline-flex items-center px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 shadow-sm transition"
+                            className="inline-flex items-center px-3 sm:px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 shadow-sm whitespace-nowrap transition"
                         >
-                            ← Kembali ke Beranda
+                            <span className="sm:hidden">← Beranda</span>
+                            <span className="hidden sm:inline">← Kembali ke Beranda</span>
                         </Link>
                     </div>
                 </div>
@@ -132,6 +133,7 @@ export default function Login({ status, canResetPassword }) {
                                         <button
                                             type="button"
                                             onClick={() => setShowPassword(!showPassword)}
+                                            aria-label="Tampilkan atau sembunyikan kata sandi"
                                             className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-white transition-colors"
                                         >
                                             {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}

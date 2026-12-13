@@ -33,21 +33,21 @@ export default function Register() {
 
             {/* TOP HEADER */}
             <header className="w-full border-b border-slate-200 dark:border-slate-800/80 bg-white/95 dark:bg-[#12161F]/95 backdrop-blur-md sticky top-0 z-50 transition-colors duration-150">
-                <div className="mx-auto flex max-w-7xl items-center justify-between px-6 sm:px-8 h-20">
+                <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 sm:px-8 h-20">
                     {/* Brand Identity / Logo */}
-                    <Link href="/" className="flex items-center">
-                        <ApplicationLogo className="h-9 sm:h-10 w-auto" />
+                    <Link href="/" className="flex items-center min-w-0 shrink-0">
+                        <ApplicationLogo className="h-8 sm:h-10 w-auto" />
                     </Link>
 
                     {/* Right: ThemeToggle + Login Link */}
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
                         <ThemeToggle />
                         <span className="hidden sm:inline text-xs text-slate-500 dark:text-slate-400 mr-1">
                             Sudah memiliki akun?
                         </span>
                         <Link
                             href="/login"
-                            className="inline-flex items-center px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 bg-white dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-white transition-colors shadow-sm"
+                            className="inline-flex items-center px-3.5 sm:px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 bg-white dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-white whitespace-nowrap transition-colors shadow-sm"
                         >
                             Masuk
                         </Link>

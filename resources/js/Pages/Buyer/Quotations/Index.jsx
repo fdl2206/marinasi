@@ -2,13 +2,7 @@ import { useState } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     Search,
-    Building2,
-    LayoutDashboard,
-    Package,
     FileText,
-    Receipt,
-    Wrench,
-    LogOut,
     CheckCircle2,
     Plus,
     Paperclip,
@@ -22,9 +16,9 @@ import {
 } from 'lucide-react';
 import BuyerNavbar from '@/Components/Buyer/BuyerNavbar';
 import BuyerFooter from '@/Components/Buyer/BuyerFooter';
+import BuyerSidebar from '@/Components/Buyer/BuyerSidebar';
 import Modal from '@/Components/Modal';
 import { formatRupiah } from '@/Components/Buyer/ProductCard';
-import { getBuyerClientProfile } from '@/Utils/buyerProfile';
 
 const STATUS_STYLES = {
     submitted: 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30',
@@ -43,25 +37,16 @@ export default function QuotationsIndex({
     const user = props?.auth?.user;
     const flash = props?.flash || {};
     const errors = props?.errors || {};
-    const client = getBuyerClientProfile(user);
 
     const [searchQuery, setSearchQuery] = useState(filters?.search || '');
     const [detailRfq, setDetailRfq] = useState(null);
     const [agreeTarget, setAgreeTarget] = useState(null);
     const [rejectTarget, setRejectTarget] = useState(null);
     const [rejectReason, setRejectReason] = useState('');
+    const [cancelTarget, setCancelTarget] = useState(null);
     const [isBusy, setIsBusy] = useState(false);
 
     const activeStatus = filters?.status || 'all';
-
-    const sidebarMenuItems = [
-        { id: 'overview', label: 'Ringkasan Dashboard', icon: LayoutDashboard, href: '/buyer/dashboard' },
-        { id: 'orders', label: 'Riwayat Pesanan & Pengiriman', icon: Package, href: '/buyer/orders' },
-        { id: 'rfq', label: `Status RFQ / SPH (${counts.all ?? 0})`, icon: FileText, href: '/buyer/quotations' },
-        { id: 'invoices', label: 'Dokumen & Faktur Pajak', icon: Receipt, href: '/buyer/invoices' },
-        { id: 'services', label: 'Jadwal Instalasi & Servis', icon: Wrench, href: '/buyer/services' },
-        { id: 'company', label: 'Profil Perusahaan & Verifikasi', icon: Building2, href: '/buyer/profile' },
-    ];
 
     const filterTabs = [
         { id: 'all', label: `Semua (${counts.all ?? 0})` },
@@ -115,15 +100,15 @@ export default function QuotationsIndex({
         );
     };
 
-    const handleCancel = (rfq) => {
-        if (isBusy) return;
-        if (!window.confirm(`Batalkan pengajuan ${rfq.rfq_number}?`)) return;
+    const handleConfirmCancel = () => {
+        if (!cancelTarget || isBusy) return;
         setIsBusy(true);
         router.post(
-            `/buyer/quotations/${rfq.id}/cancel`,
+            `/buyer/quotations/${cancelTarget.id}/cancel`,
             {},
             {
                 preserveScroll: true,
+                onSuccess: () => setCancelTarget(null),
                 onFinish: () => setIsBusy(false),
             }
         );
@@ -139,58 +124,10 @@ export default function QuotationsIndex({
 
             <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                    {/* LEFT SIDEBAR (3 Cols) */}
-                    <aside className="lg:col-span-3 space-y-5">
-                        <div className="rounded-2xl bg-[#0a2540] p-4 sm:p-5 space-y-3 text-white shadow-sm border border-[#0a2540]">
-                            <div className="flex items-center gap-1.5 text-slate-300 text-[10px] font-bold uppercase tracking-wider">
-                                <Building2 className="h-3.5 w-3.5 text-white" />
-                                <span>Akun Perusahaan</span>
-                            </div>
-                            <div className="space-y-0.5">
-                                <h2 className="text-sm sm:text-base font-bold text-white leading-tight">
-                                    {client.company_name}
-                                </h2>
-                                <p className="text-xs text-slate-300">PIC: {client.pic_name}</p>
-                            </div>
-                            <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[10px] font-semibold w-full ${client.dark_badge_class}`}>
-                                <CheckCircle2 className="h-3 w-3 shrink-0" />
-                                <span className="truncate">{client.tax_status}</span>
-                            </div>
-                        </div>
-
-                        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171B26] p-2 space-y-1 shadow-sm">
-                            {sidebarMenuItems.map((item) => {
-                                const IconComponent = item.icon;
-                                const isActive = item.id === 'rfq';
-                                return (
-                                    <Link
-                                        key={item.id}
-                                        href={item.href}
-                                        className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all text-left ${
-                                            isActive
-                                                ? 'bg-[#086f8e] text-white shadow-md'
-                                                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
-                                        }`}
-                                    >
-                                        <IconComponent className={`h-4 w-4 shrink-0 ${isActive ? 'text-white' : 'text-slate-400'}`} />
-                                        <span className="truncate">{item.label}</span>
-                                    </Link>
-                                );
-                            })}
-                        </div>
-
-                        <div className="pt-1 px-1">
-                            <Link
-                                href="/logout"
-                                method="post"
-                                as="button"
-                                className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer"
-                            >
-                                <LogOut className="h-3.5 w-3.5" />
-                                <span>Keluar Akun</span>
-                            </Link>
-                        </div>
-                    </aside>
+                    <BuyerSidebar
+                        active="rfq"
+                        counts={{ rfq: counts.all ?? 0 }}
+                    />
 
                     {/* RIGHT CONTENT (9 Cols) */}
                     <div className="lg:col-span-9 space-y-6">
@@ -491,8 +428,8 @@ export default function QuotationsIndex({
                                                     {rfq.can_cancel && (
                                                         <button
                                                             type="button"
-                                                            onClick={() => handleCancel(rfq)}
-                                                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold"
+                                                            onClick={() => setCancelTarget(rfq)}
+                                                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-rose-300 dark:hover:border-rose-500/40 hover:text-rose-600 dark:hover:text-rose-400 text-slate-600 dark:text-slate-300 text-xs font-semibold transition-colors"
                                                         >
                                                             <span>Batalkan</span>
                                                         </button>
@@ -609,6 +546,57 @@ export default function QuotationsIndex({
                             </button>
                         </div>
                     </form>
+                )}
+            </Modal>
+
+            {/* MODAL KONFIRMASI BATALKAN RFQ */}
+            <Modal show={Boolean(cancelTarget)} onClose={() => setCancelTarget(null)} maxWidth="md">
+                {cancelTarget && (
+                    <div className="p-6 space-y-4 bg-white dark:bg-[#171B26] text-slate-900 dark:text-slate-100">
+                        <div className="flex items-start justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+                            <div>
+                                <h3 className="text-base font-bold">Batalkan Pengajuan RFQ?</h3>
+                                <p className="text-xs font-mono text-slate-500 dark:text-slate-400 mt-0.5">
+                                    {cancelTarget.rfq_number}
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setCancelTarget(null)}
+                                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                            >
+                                <X className="h-5 w-5" />
+                            </button>
+                        </div>
+
+                        <div className="rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 p-3.5 text-xs text-rose-900 dark:text-rose-200 space-y-1">
+                            <div className="font-bold flex items-center gap-1.5">
+                                <AlertTriangle className="h-4 w-4 shrink-0" />
+                                <span>Tindakan Ini Akan Menghentikan Proses Penawaran</span>
+                            </div>
+                            <p className="leading-relaxed">
+                                Pengajuan <strong>{cancelTarget.rfq_number}</strong> akan ditandai sebagai <strong>Dibatalkan</strong> dan tidak lagi diproses oleh tim pengadaan CV. Putra Nugraha. Anda tetap dapat membuat pengajuan RFQ baru kapan saja.
+                            </p>
+                        </div>
+
+                        <div className="flex justify-end gap-2 pt-2">
+                            <button
+                                type="button"
+                                onClick={() => setCancelTarget(null)}
+                                className="px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                            >
+                                Kembali
+                            </button>
+                            <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={handleConfirmCancel}
+                                className="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-white text-xs font-bold transition-colors"
+                            >
+                                {isBusy ? 'Membatalkan...' : 'Ya, Batalkan RFQ'}
+                            </button>
+                        </div>
+                    </div>
                 )}
             </Modal>
 

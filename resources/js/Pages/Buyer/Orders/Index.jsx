@@ -2,13 +2,7 @@ import { useState } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     Search,
-    Building2,
-    LayoutDashboard,
     Package,
-    FileText,
-    Receipt,
-    Wrench,
-    LogOut,
     Calendar,
     CheckCircle2,
     Truck,
@@ -23,12 +17,13 @@ import {
     Download,
     Printer,
     Paperclip,
+    ChevronDown,
 } from 'lucide-react';
 import { formatRupiah } from '@/Components/Buyer/ProductCard';
 import BuyerNavbar from '@/Components/Buyer/BuyerNavbar';
 import BuyerFooter from '@/Components/Buyer/BuyerFooter';
+import BuyerSidebar from '@/Components/Buyer/BuyerSidebar';
 import Modal from '@/Components/Modal';
-import { getBuyerClientProfile } from '@/Utils/buyerProfile';
 
 const STATUS_BADGE_STYLES = {
     mou_order: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700',
@@ -54,7 +49,6 @@ export default function BuyerOrdersIndex({
     const user = props?.auth?.user;
     const flash = props?.flash || {};
     const errors = props?.errors || {};
-    const client = getBuyerClientProfile(user);
 
     const [searchQuery, setSearchQuery] = useState(filters?.search || '');
     const [detailOrder, setDetailOrder] = useState(null);
@@ -73,15 +67,6 @@ export default function BuyerOrdersIndex({
     const [payProof, setPayProof] = useState(null);
 
     const activeStatus = filters?.status || 'all';
-
-    const sidebarMenuItems = [
-        { id: 'overview', label: 'Ringkasan Dashboard', icon: LayoutDashboard, href: '/buyer/dashboard' },
-        { id: 'orders', label: `Riwayat Pesanan (${counts.all ?? 0})`, icon: Package, href: '/buyer/orders' },
-        { id: 'rfq', label: 'Status Pengajuan RFQ / SPH', icon: FileText, href: '/buyer/quotations' },
-        { id: 'invoices', label: 'Dokumen & Faktur Pajak', icon: Receipt, href: '/buyer/invoices' },
-        { id: 'services', label: 'Jadwal Instalasi & Servis', icon: Wrench, href: '/buyer/services' },
-        { id: 'company', label: 'Profil Perusahaan & Verifikasi', icon: Building2, href: '/buyer/profile' },
-    ];
 
     const statusTabs = [
         { id: 'all', label: `Semua (${counts.all ?? 0})` },
@@ -169,58 +154,10 @@ export default function BuyerOrdersIndex({
 
             <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                    {/* LEFT SIDEBAR */}
-                    <aside className="lg:col-span-3 space-y-5">
-                        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171B26] p-4 sm:p-5 space-y-3.5 shadow-sm">
-                            <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 text-[11px] font-bold uppercase tracking-wider">
-                                <Building2 className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
-                                <span>Akun Perusahaan</span>
-                            </div>
-                            <div className="space-y-1">
-                                <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-tight">
-                                    {client.company_name}
-                                </h2>
-                                <p className="text-xs text-slate-500 dark:text-slate-400">PIC: {client.pic_name}</p>
-                            </div>
-                            <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[10px] font-semibold ${client.badge_class}`}>
-                                <CheckCircle2 className="h-3 w-3 shrink-0" />
-                                <span>{client.tax_status}</span>
-                            </div>
-                        </div>
-
-                        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171B26] p-2 space-y-1 shadow-sm">
-                            {sidebarMenuItems.map((item) => {
-                                const IconComponent = item.icon;
-                                const isActive = item.id === 'orders';
-                                return (
-                                    <Link
-                                        key={item.id}
-                                        href={item.href}
-                                        className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all text-left ${
-                                            isActive
-                                                ? 'bg-blue-600 text-white shadow-md shadow-blue-900/30'
-                                                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
-                                        }`}
-                                    >
-                                        <IconComponent className={`h-4 w-4 shrink-0 ${isActive ? 'text-white' : 'text-slate-500 dark:text-slate-400'}`} />
-                                        <span className="truncate">{item.label}</span>
-                                    </Link>
-                                );
-                            })}
-                        </div>
-
-                        <div className="pt-1 px-1">
-                            <Link
-                                href="/logout"
-                                method="post"
-                                as="button"
-                                className="inline-flex items-center gap-2 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline"
-                            >
-                                <LogOut className="h-3.5 w-3.5" />
-                                <span>Keluar Akun</span>
-                            </Link>
-                        </div>
-                    </aside>
+                    <BuyerSidebar
+                        active="orders"
+                        counts={{ orders: counts.all ?? 0 }}
+                    />
 
                     {/* RIGHT CONTENT */}
                     <div className="lg:col-span-9 space-y-6">
@@ -552,15 +489,18 @@ export default function BuyerOrdersIndex({
                             <div className="grid grid-cols-2 gap-3">
                                 <div className="space-y-1">
                                     <label className="font-semibold">Jenis Pembayaran *</label>
-                                    <select
-                                        value={payType}
-                                        onChange={(e) => setPayType(e.target.value)}
-                                        className="w-full rounded-lg bg-slate-50 dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs"
-                                    >
-                                        <option value="dp">Uang Muka (DP)</option>
-                                        <option value="installment">Termin / Cicilan</option>
-                                        <option value="full">Pelunasan / Bayar Penuh</option>
-                                    </select>
+                                    <div className="relative">
+                                        <select
+                                            value={payType}
+                                            onChange={(e) => setPayType(e.target.value)}
+                                            className="w-full appearance-none bg-none rounded-lg bg-slate-50 dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 pl-3 pr-9 py-2 text-xs focus:outline-none focus:border-[#086f8e]"
+                                        >
+                                            <option value="dp">Uang Muka (DP)</option>
+                                            <option value="installment">Termin / Cicilan</option>
+                                            <option value="full">Pelunasan / Bayar Penuh</option>
+                                        </select>
+                                        <ChevronDown className="w-4 h-4 text-slate-400 pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
+                                    </div>
                                 </div>
                                 <div className="space-y-1">
                                     <label className="font-semibold">Tanggal Bayar *</label>
