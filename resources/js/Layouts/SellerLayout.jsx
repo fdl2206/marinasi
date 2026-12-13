@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Head, Link, usePage } from '@inertiajs/react';
+import { useState, useEffect } from 'react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     LayoutDashboard,
     FileText,
@@ -10,6 +10,7 @@ import {
     Building2,
     Settings,
     ShieldCheck,
+    AlertTriangle,
     Search,
     ChevronDown,
     Menu,
@@ -24,16 +25,59 @@ export default function SellerLayout({
     title = 'Dashboard Admin Internal',
     searchQuery = '',
     onSearchChange = null,
-    searchPlaceholder = 'Cari pengaturan sistem, akun staf, atau rekening bank...',
+    onSearchSubmit = null,
+    searchPlaceholder = 'Cari nomor pesanan, katalog, klien, atau RFQ...',
     actionButtonText = null,
     onActionClick = null,
-    adminRole = 'Admin Internal',
+    adminRole = 'Owner / Admin',
     adminSubRole = 'Finance & Operasional'
 }) {
     const { url = '', props } = usePage();
     const auth = props?.auth;
+    const sellerCounts = props?.sellerCounts ?? {};
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [userMenuOpen, setUserMenuOpen] = useState(false);
+    const [localSearch, setLocalSearch] = useState(searchQuery);
+
+    const adminName = auth?.user?.name || 'Admin Operasional';
+    const adminEmail = auth?.user?.email || 'admin@putranugraha.co.id';
+    const adminInitial = adminName.trim().charAt(0).toUpperCase() || 'A';
+    const activeSearchValue = onSearchChange ? searchQuery : localSearch;
+    const isLowStockActive = url.startsWith('/seller/catalog') && url.includes('stock_status=critical');
+
+    useEffect(() => {
+        setSidebarOpen(false);
+        setUserMenuOpen(false);
+    }, [url]);
+
+    useEffect(() => {
+        const handleKeyDown = (e) => {
+            if (e.key === 'Escape') {
+                setSidebarOpen(false);
+                setUserMenuOpen(false);
+            }
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, []);
+
+    const handleHeaderSearchInput = (value) => {
+        if (onSearchChange) {
+            onSearchChange(value);
+        } else {
+            setLocalSearch(value);
+        }
+    };
+
+    const handleHeaderSearchSubmit = (e) => {
+        e.preventDefault();
+        if (onSearchSubmit) {
+            onSearchSubmit(activeSearchValue);
+            return;
+        }
+        const trimmed = (activeSearchValue || '').trim();
+        router.get('/seller/orders', trimmed ? { search: trimmed } : {});
+    };
 
     const navigation = [
         {
@@ -48,21 +92,21 @@ export default function SellerLayout({
             name: 'Antrean RFQ & SPH',
             href: '/seller/negotiations',
             icon: FileText,
-            badge: '3'
+            badge: sellerCounts.rfq ?? 0
         },
         {
             id: 'orders',
             name: 'Kelola Pesanan & PO',
             href: '/seller/orders',
             icon: Package,
-            badge: '5'
+            badge: sellerCounts.orders ?? 0
         },
         {
             id: 'invoices',
             name: 'Upload e-Faktur & BAST',
             href: '/seller/legality',
             icon: Receipt,
-            badge: '2'
+            badge: sellerCounts.invoices ?? 0
         },
         {
             id: 'catalog',
@@ -102,6 +146,39 @@ export default function SellerLayout({
         return url.startsWith(itemHref);
     };
 
+    const renderNavBadge = (badge, active) => {
+        if (badge === null || badge === undefined) {
+            return null;
+        }
+
+        return (
+            <span
+                className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                    active
+                        ? 'bg-white text-[#086f8e]'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                }`}
+            >
+                ({badge})
+            </span>
+        );
+    };
+
+    const renderIdentityCard = () => (
+        <div className="rounded-2xl bg-[#0a2540] text-white p-4 space-y-1.5 border border-[#12365c] shadow-sm">
+            <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/30">
+                <ShieldCheck className="h-3 w-3 text-amber-400" />
+                <span>{adminRole}</span>
+            </div>
+            <div className="text-sm font-bold text-white leading-tight truncate">
+                {adminName}
+            </div>
+            <div className="text-[11px] text-slate-300 truncate">
+                {adminEmail}
+            </div>
+        </div>
+    );
+
     return (
         <div className="min-h-screen bg-[#f3f7fa] dark:bg-[#0C0D12] text-slate-900 dark:text-slate-100 flex flex-col font-sans antialiased selection:bg-[#086f8e] selection:text-white transition-colors duration-150">
             <Head title={`${title} — CV. Putra Nugraha Internal`} />
@@ -130,42 +207,42 @@ export default function SellerLayout({
                     </div>
 
                     {/* Wide Search Bar */}
-                    <div className="hidden md:flex flex-1 max-w-xl mx-4 lg:mx-8">
+                    <form onSubmit={handleHeaderSearchSubmit} className="hidden md:flex flex-1 max-w-xl mx-4 lg:mx-8">
                         <div className="flex items-center w-full bg-white rounded-lg overflow-hidden shadow-2xs border border-transparent focus-within:ring-2 focus-within:ring-[#f59e0b]">
                             <input
                                 type="text"
-                                value={searchQuery}
-                                onChange={(e) => onSearchChange ? onSearchChange(e.target.value) : null}
-                                placeholder={searchPlaceholder || 'Cari pengaturan sistem, akun staf, atau rekening bank...'}
+                                value={activeSearchValue}
+                                onChange={(e) => handleHeaderSearchInput(e.target.value)}
+                                placeholder={searchPlaceholder}
                                 className="flex-1 h-10 px-4 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 border-0 focus:outline-none focus:ring-0 bg-transparent font-medium"
                             />
                             <button
-                                type="button"
+                                type="submit"
                                 aria-label="Cari"
                                 className="h-10 px-4 bg-[#f59e0b] hover:bg-[#d97706] text-slate-950 flex items-center justify-center transition-colors shrink-0 font-bold cursor-pointer"
                             >
                                 <Search className="h-4 w-4 stroke-[2.5]" />
                             </button>
                         </div>
-                    </div>
+                    </form>
 
                     {/* Right Actions: ThemeToggle, Profile Badge */}
                     <div className="flex items-center gap-2 sm:gap-3 shrink-0">
                         {/* Theme Toggle */}
                         <ThemeToggle />
 
-                        {/* Admin Profile Dropdown [ R ] Restu – Super Admin ▾ */}
+                        {/* Admin Profile Dropdown */}
                         <div className="relative">
                             <button
                                 type="button"
                                 onClick={() => setUserMenuOpen(!userMenuOpen)}
                                 className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#0e2f54] hover:bg-[#143e6d] border border-white/10 text-white text-xs font-semibold transition shadow-2xs cursor-pointer"
                             >
-                                <div className="h-6 w-6 rounded bg-[#2563eb] text-white font-bold text-xs flex items-center justify-center shrink-0">
-                                    R
+                                <div className="h-6 w-6 rounded bg-[#086f8e] text-white font-bold text-xs flex items-center justify-center shrink-0">
+                                    {adminInitial}
                                 </div>
-                                <span className="hidden sm:inline font-bold">
-                                    {auth?.user?.name || 'Restu – Super Admin'}
+                                <span className="hidden sm:inline font-bold max-w-[160px] truncate">
+                                    {adminName}
                                 </span>
                                 <ChevronDown className="h-3.5 w-3.5 text-white/80" />
                             </button>
@@ -175,10 +252,10 @@ export default function SellerLayout({
                                 <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171B26] p-2 shadow-2xl space-y-1 text-xs z-50 animate-modal">
                                     <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800">
                                         <div className="font-bold text-slate-900 dark:text-white truncate">
-                                            {auth?.user?.name || 'Restu – Super Admin'}
+                                            {adminName}
                                         </div>
                                         <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
-                                            {auth?.user?.email || 'admin@putranugraha.co.id'}
+                                            {adminEmail}
                                         </div>
                                     </div>
                                     <Link
@@ -211,13 +288,23 @@ export default function SellerLayout({
             {/* ========================================================= */}
             {/* MOBILE DRAWER (Only rendered on < lg screens)             */}
             {/* ========================================================= */}
-            {sidebarOpen && (
-                <div className="fixed inset-0 z-50 lg:hidden flex">
-                    <div
-                        className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity"
-                        onClick={() => setSidebarOpen(false)}
-                    />
-                    <div className="relative z-50 w-72 bg-white dark:bg-[#12161F] p-4 shadow-2xl overflow-y-auto space-y-4 flex flex-col justify-between">
+            <div
+                aria-hidden={!sidebarOpen}
+                className={`fixed inset-0 z-50 lg:hidden flex transition-all duration-300 ${
+                    sidebarOpen ? 'visible pointer-events-auto' : 'invisible pointer-events-none'
+                }`}
+            >
+                <div
+                    className={`fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity duration-300 ease-out ${
+                        sidebarOpen ? 'opacity-100' : 'opacity-0'
+                    }`}
+                    onClick={() => setSidebarOpen(false)}
+                />
+                <div
+                    className={`relative z-50 w-72 bg-white dark:bg-[#12161F] p-4 shadow-2xl overflow-y-auto space-y-4 flex flex-col justify-between transform transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                        sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+                    }`}
+                >
                         <div className="space-y-4">
                             <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
                                 <span className="text-xs font-bold uppercase text-slate-900 dark:text-white">Workspace Internal</span>
@@ -231,18 +318,7 @@ export default function SellerLayout({
                             </div>
 
                             {/* Admin Identity Card */}
-                            <div className="rounded-2xl bg-[#0a2540] text-white p-4 space-y-1.5 border border-[#12365c] shadow-sm">
-                                <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/30">
-                                    <ShieldCheck className="h-3 w-3 text-amber-400" />
-                                    <span>SUPER ADMIN</span>
-                                </div>
-                                <div className="text-sm font-bold text-white leading-tight">
-                                    Admin Operasional
-                                </div>
-                                <div className="text-[11px] text-slate-300">
-                                    Pusat Ujung Berung
-                                </div>
-                            </div>
+                            {renderIdentityCard()}
 
                             {/* Nav list */}
                             <nav className="flex flex-col gap-1">
@@ -263,13 +339,7 @@ export default function SellerLayout({
                                                 <IconComponent className={`h-4 w-4 shrink-0 ${active ? 'text-white' : 'text-slate-400'}`} />
                                                 <span className="truncate">{item.name}</span>
                                             </div>
-                                            {item.badge && (
-                                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
-                                                    active ? 'bg-white text-[#086f8e]' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
-                                                }`}>
-                                                    ({item.badge})
-                                                </span>
-                                            )}
+                                            {renderNavBadge(item.badge, active)}
                                         </Link>
                                     );
                                 })}
@@ -290,7 +360,6 @@ export default function SellerLayout({
                         </div>
                     </div>
                 </div>
-            )}
 
             {/* ========================================================= */}
             {/* MAIN DASHBOARD CONTAINER: EXACT 12-COL GRID PROPORTIONS   */}
@@ -305,19 +374,8 @@ export default function SellerLayout({
                     {/* ===================================================== */}
                     <aside className="hidden lg:block lg:col-span-3 space-y-4">
 
-                        {/* Top Admin Identity Card (Deep Navy Sesuai Mockup) */}
-                        <div className="rounded-2xl bg-[#0a2540] text-white p-4 space-y-1.5 border border-[#12365c] shadow-sm">
-                            <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/30">
-                                <ShieldCheck className="h-3 w-3 text-amber-400" />
-                                <span>SUPER ADMIN</span>
-                            </div>
-                            <div className="text-sm font-bold text-white leading-tight">
-                                Admin Operasional
-                            </div>
-                            <div className="text-[11px] text-slate-300">
-                                Pusat Ujung Berung
-                            </div>
-                        </div>
+                        {/* Top Admin Identity Card */}
+                        {renderIdentityCard()}
 
                         {/* 1. Workspace Internal Navigation Card */}
                         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171B26] p-2 sm:p-3 space-y-2 shadow-2xs">
@@ -344,26 +402,25 @@ export default function SellerLayout({
                                                 <IconComponent className={`h-4 w-4 shrink-0 ${active ? 'text-white' : 'text-slate-400 dark:text-slate-400'}`} />
                                                 <span className="truncate">{item.name}</span>
                                             </div>
-                                            {item.badge && (
-                                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
-                                                    active
-                                                        ? 'bg-white text-[#086f8e]'
-                                                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
-                                                }`}>
-                                                    ({item.badge})
-                                                </span>
-                                            )}
+                                            {renderNavBadge(item.badge, active)}
                                         </Link>
                                     );
                                 })}
                             </nav>
 
-                            {/* Inventory & Catalog sub-menu link */}
-                            <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 px-2 space-y-1">
-                                <div className="flex items-center gap-2 px-2 py-1.5 text-slate-400 dark:text-slate-500 text-xs font-semibold select-none">
-                                    <ShieldCheck className="h-3.5 w-3.5 text-[#086f8e]" />
-                                    <span>Inventory &amp; Catalog</span>
-                                </div>
+                            {/* Pintasan Pantau Stok Kritis */}
+                            <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 px-1">
+                                <Link
+                                    href="/seller/catalog?stock_status=critical"
+                                    className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
+                                        isLowStockActive
+                                            ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300'
+                                            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white'
+                                    }`}
+                                >
+                                    <AlertTriangle className="h-3.5 w-3.5 text-amber-500 shrink-0" />
+                                    <span>Pantau Stok Kritis</span>
+                                </Link>
                             </div>
 
                             {/* Divider & Logout Back-Office */}
@@ -393,7 +450,7 @@ export default function SellerLayout({
                             </div>
                             <p className="text-[10px] text-slate-400">Perdagangan Barang dan Jasa</p>
                             <p className="text-[10px] text-slate-400 leading-relaxed pt-1 border-t border-slate-100 dark:border-slate-800">
-                                Jl. Cinangka Kavling 2, RT 03, RW 05 Kel. Pasir Wangi Kec. Ujung Berung<br />
+                                Jl. Cisangkan Kavling 2, RT 03, RW 05 Kel. Pasir Wangi Kec. Ujung Berung<br />
                                 (+62) 813-2077-7874
                             </p>
                         </div>
@@ -404,7 +461,7 @@ export default function SellerLayout({
                     {/* RIGHT MAIN CONTENT: 9 COLS                            */}
                     {/* min-w-0 prevents CSS grid blow-out with tables!       */}
                     {/* ===================================================== */}
-                    <div className="lg:col-span-9 min-w-0 space-y-6">
+                    <div className="lg:col-span-9 min-w-0">
                         {children}
                     </div>
 
@@ -418,7 +475,7 @@ export default function SellerLayout({
             <footer className="mt-auto bg-[#0a2540] dark:bg-[#071d33] border-t border-[#12365c] text-white py-4 px-4 sm:px-6 lg:px-8 text-xs">
                 <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3 text-center md:text-left">
                     <div className="text-[11px] text-slate-300">
-                        Sistem Back-Office CV. PUTRA NUGRAHA &mdash; Jl. Palintang Kav. 2 Ujung Berung Bandung | Layanan Teknis &amp; Pengadaan: 081320777874
+                        Sistem Back-Office CV. PUTRA NUGRAHA &mdash; Jl. Cisangkan Kavling 2, RT 03, RW 05 Kel. Pasir Wangi Kec. Ujung Berung | Layanan Teknis &amp; Pengadaan: 081320777874
                     </div>
                     <div className="flex items-center gap-2 text-[11px] font-medium text-slate-400 shrink-0">
                         <span>Portal Vendor B2B &bull; Akses Internal</span>

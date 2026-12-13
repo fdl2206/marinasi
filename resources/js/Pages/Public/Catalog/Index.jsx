@@ -4,7 +4,6 @@ import {
     Search,
     ArrowRight,
     Package,
-    Wrench,
     SlidersHorizontal,
     RotateCcw,
     X,
@@ -14,6 +13,7 @@ import {
     Layers,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import SafeProductImage from '@/Components/Common/SafeProductImage';
 
 const cleanCategoryName = (name) => (name || '').replace(/^\d+[\.\)]\s*/, '').trim();
 
@@ -370,27 +370,14 @@ export default function CatalogIndex({ products = [], categories = [], filters =
                                                                 : 'bg-gradient-to-br from-slate-100 to-slate-50 dark:from-[#12161F] dark:to-[#181E2C] p-6'
                                                         }`}
                                                     >
-                                                        {coverImage ? (
-                                                            <img
-                                                                src={coverImage}
-                                                                alt={p.images[0]?.alt_text || p.name}
-                                                                className="max-h-full max-w-full object-contain rounded-lg group-hover:scale-105 transition-transform duration-300"
-                                                                loading="lazy"
-                                                            />
-                                                        ) : (
-                                                            <div className="flex flex-col items-center justify-center text-center gap-2">
-                                                                <div className="h-12 w-12 rounded-2xl bg-white dark:bg-[#1E2434] border border-slate-200 dark:border-slate-700/80 flex items-center justify-center text-slate-400 dark:text-slate-500 shadow-sm">
-                                                                    {isService ? (
-                                                                        <Wrench className="h-5 w-5" />
-                                                                    ) : (
-                                                                        <Package className="h-5 w-5" />
-                                                                    )}
-                                                                </div>
-                                                                <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500">
-                                                                    Foto belum tersedia
-                                                                </span>
-                                                            </div>
-                                                        )}
+                                                        <SafeProductImage
+                                                            src={coverImage}
+                                                            alt={p.images?.[0]?.alt_text || p.name}
+                                                            className="max-h-full max-w-full object-contain rounded-lg group-hover:scale-105 transition-transform duration-300"
+                                                            loading="lazy"
+                                                            icon={isService ? 'wrench' : 'package'}
+                                                            fallbackLabel="Foto belum tersedia"
+                                                        />
 
                                                         {/* Type Pill Badge Overlay */}
                                                         <span className="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[10px] font-semibold backdrop-blur-md bg-white/90 dark:bg-[#0C0D12]/80 border border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-slate-200">
@@ -454,15 +441,15 @@ export default function CatalogIndex({ products = [], categories = [], filters =
                             {/* Pagination */}
                             {pagination.last_page > 1 && (
                                 <nav
-                                    className="flex items-center justify-between rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171B26] px-4 py-3 text-xs text-slate-600 dark:text-slate-300 shadow-sm"
+                                    className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171B26] px-4 sm:px-5 py-3.5 text-xs text-slate-600 dark:text-slate-300 shadow-sm"
                                     aria-label="Pagination katalog"
                                 >
                                     {paginationLinks.previous ? (
                                         <Link
                                             href={paginationLinks.previous}
-                                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-500 font-semibold transition"
+                                            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-500 font-semibold transition"
                                         >
-                                            <ChevronLeft className="h-3.5 w-3.5" />
+                                            <ChevronLeft className="h-4 w-4 shrink-0" />
                                             <span>Sebelumnya</span>
                                         </Link>
                                     ) : (
@@ -474,10 +461,10 @@ export default function CatalogIndex({ products = [], categories = [], filters =
                                     {paginationLinks.next ? (
                                         <Link
                                             href={paginationLinks.next}
-                                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-500 font-semibold transition"
+                                            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-500 font-semibold transition"
                                         >
                                             <span>Berikutnya</span>
-                                            <ChevronRight className="h-3.5 w-3.5" />
+                                            <ChevronRight className="h-4 w-4 shrink-0" />
                                         </Link>
                                     ) : (
                                         <span />

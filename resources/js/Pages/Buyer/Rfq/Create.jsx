@@ -11,6 +11,7 @@ import {
     ShieldCheck,
     Paperclip,
     X,
+    ChevronDown,
 } from 'lucide-react';
 import BuyerNavbar from '@/Components/Buyer/BuyerNavbar';
 import BuyerFooter from '@/Components/Buyer/BuyerFooter';
@@ -382,27 +383,33 @@ export default function RfqCreate({ prefill_items: prefillItems = [], catalog_pr
                                         <div className="flex flex-wrap items-center justify-between gap-2">
                                             <div className="flex items-center gap-2 flex-wrap">
                                                 <span className="font-bold text-slate-500">Item #{idx + 1}</span>
-                                                <select
-                                                    value={item.product_type}
-                                                    onChange={(e) => handleItemChange(item.local_id, 'product_type', e.target.value)}
-                                                    className="rounded-lg bg-white dark:bg-[#171B26] border border-slate-300 dark:border-slate-700 px-2.5 py-1 text-xs font-semibold"
-                                                >
-                                                    <option value="goods">Barang</option>
-                                                    <option value="service">Jasa</option>
-                                                </select>
-                                                {catalogProducts.length > 0 && (
+                                                <div className="relative">
                                                     <select
-                                                        value={item.product_id || ''}
-                                                        onChange={(e) => handleCatalogSelect(item.local_id, e.target.value)}
-                                                        className="rounded-lg bg-white dark:bg-[#171B26] border border-slate-300 dark:border-slate-700 px-2.5 py-1 text-xs max-w-[240px]"
+                                                        value={item.product_type}
+                                                        onChange={(e) => handleItemChange(item.local_id, 'product_type', e.target.value)}
+                                                        className="appearance-none bg-none rounded-lg bg-white dark:bg-[#171B26] border border-slate-300 dark:border-slate-700 pl-2.5 pr-8 py-1 text-xs font-semibold focus:outline-none focus:border-[#086f8e]"
                                                     >
-                                                        <option value="">-- Pilih dari katalog (opsional) --</option>
-                                                        {catalogProducts.map((p) => (
-                                                            <option key={p.id} value={p.id}>
-                                                                [{p.type === 'service' ? 'Jasa' : 'Barang'}] {p.name}
-                                                            </option>
-                                                        ))}
+                                                        <option value="goods">Barang</option>
+                                                        <option value="service">Jasa</option>
                                                     </select>
+                                                    <ChevronDown className="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" />
+                                                </div>
+                                                {catalogProducts.length > 0 && (
+                                                    <div className="relative max-w-[240px]">
+                                                        <select
+                                                            value={item.product_id || ''}
+                                                            onChange={(e) => handleCatalogSelect(item.local_id, e.target.value)}
+                                                            className="w-full appearance-none bg-none rounded-lg bg-white dark:bg-[#171B26] border border-slate-300 dark:border-slate-700 pl-2.5 pr-8 py-1 text-xs focus:outline-none focus:border-[#086f8e]"
+                                                        >
+                                                            <option value="">-- Pilih dari katalog (opsional) --</option>
+                                                            {catalogProducts.map((p) => (
+                                                                <option key={p.id} value={p.id}>
+                                                                    [{p.type === 'service' ? 'Jasa' : 'Barang'}] {p.name}
+                                                                </option>
+                                                            ))}
+                                                        </select>
+                                                        <ChevronDown className="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" />
+                                                    </div>
                                                 )}
                                             </div>
 
@@ -544,17 +551,20 @@ export default function RfqCreate({ prefill_items: prefillItems = [], catalog_pr
                                 <label className="font-semibold text-slate-700 dark:text-slate-300">
                                     Skema Pembayaran yang Diusulkan (DP / Lunas Sesuai Kesepakatan)
                                 </label>
-                                <select
-                                    value={paymentTermsNote}
-                                    onChange={(e) => setPaymentTermsNote(e.target.value)}
-                                    className="w-full h-10 rounded-xl bg-slate-50 dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3.5 text-xs"
-                                >
-                                    {PAYMENT_TERM_PRESETS.map((opt) => (
-                                        <option key={opt} value={opt}>
-                                            {opt}
-                                        </option>
-                                    ))}
-                                </select>
+                                <div className="relative">
+                                    <select
+                                        value={paymentTermsNote}
+                                        onChange={(e) => setPaymentTermsNote(e.target.value)}
+                                        className="w-full h-10 appearance-none bg-none rounded-xl bg-slate-50 dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 pl-3.5 pr-9 text-xs focus:outline-none focus:border-[#086f8e]"
+                                    >
+                                        {PAYMENT_TERM_PRESETS.map((opt) => (
+                                            <option key={opt} value={opt}>
+                                                {opt}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    <ChevronDown className="w-4 h-4 text-slate-400 pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
+                                </div>
                             </div>
 
                             <div className="space-y-1.5">

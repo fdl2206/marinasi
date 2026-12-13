@@ -220,7 +220,7 @@ class RfqWorkflowTest extends TestCase
         $this->assertFalse($orderItem->stock_deducted);
 
         // Approving RFQ MUST NOT add or alter stock
-        $this->assertSame('2.000', $product->fresh()->stock_quantity);
+        $this->assertSame(2, $product->fresh()->stock_quantity);
 
         // Locked RFQ cannot be re-quoted, re-agreed, or rejected (requires new RFQ)
         $this->actingAs($seller)

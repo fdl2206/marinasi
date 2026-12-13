@@ -2,6 +2,7 @@ import MainLayout from '@/Layouts/MainLayout';
 import { Link, usePage } from '@inertiajs/react';
 import { ArrowLeft, Package, Wrench, MessageCircle, Send, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
+import SafeProductImage from '@/Components/Common/SafeProductImage';
 
 const cleanCategoryName = (name) => (name || '').replace(/^\d+[\.\)]\s*/, '').trim();
 
@@ -74,22 +75,23 @@ export default function CatalogShow({ product }) {
                                             : 'bg-gradient-to-br from-slate-100 to-slate-50 dark:from-[#12161F] dark:to-[#171B26] p-8'
                                     }`}
                                 >
-                                    {activeImage ? (
-                                        <img
-                                            src={activeImage}
-                                            alt={product.name}
-                                            className="max-h-full max-w-full object-contain rounded-lg"
-                                        />
-                                    ) : (
-                                        <div className="flex flex-col items-center gap-2.5 text-center">
-                                            <div className="h-14 w-14 rounded-2xl bg-white dark:bg-[#1E2434] border border-slate-200 dark:border-slate-700/80 flex items-center justify-center text-slate-400 dark:text-slate-500 shadow-sm">
-                                                {isService ? <Wrench className="h-6 w-6" /> : <Package className="h-6 w-6" />}
+                                    <SafeProductImage
+                                        src={activeImage}
+                                        alt={product.name}
+                                        className="max-h-full max-w-full object-contain rounded-lg"
+                                        icon={isService ? 'wrench' : 'package'}
+                                        fallbackLabel="Foto produk belum tersedia"
+                                        fallback={
+                                            <div className="flex flex-col items-center gap-2.5 text-center">
+                                                <div className="h-14 w-14 rounded-2xl bg-white dark:bg-[#1E2434] border border-slate-200 dark:border-slate-700/80 flex items-center justify-center text-slate-400 dark:text-slate-500 shadow-sm">
+                                                    {isService ? <Wrench className="h-6 w-6" /> : <Package className="h-6 w-6" />}
+                                                </div>
+                                                <span className="text-xs font-medium text-slate-400 dark:text-slate-500">
+                                                    Foto produk belum tersedia
+                                                </span>
                                             </div>
-                                            <span className="text-xs font-medium text-slate-400 dark:text-slate-500">
-                                                Foto produk belum tersedia
-                                            </span>
-                                        </div>
-                                    )}
+                                        }
+                                    />
                                 </div>
 
                                 {product.images?.length > 1 && (
@@ -105,10 +107,12 @@ export default function CatalogShow({ product }) {
                                                         : 'border-slate-200 dark:border-slate-800 opacity-75 hover:opacity-100'
                                                 }`}
                                             >
-                                                <img
+                                                <SafeProductImage
                                                     src={img.url}
                                                     alt={img.alt_text || product.name}
                                                     className="max-h-full max-w-full object-contain"
+                                                    icon={isService ? 'wrench' : 'package'}
+                                                    compact
                                                 />
                                             </button>
                                         ))}

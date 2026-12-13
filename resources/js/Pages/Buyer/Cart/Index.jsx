@@ -11,6 +11,7 @@ import {
 import { formatRupiah } from '@/Components/Buyer/ProductCard';
 import BuyerNavbar from '@/Components/Buyer/BuyerNavbar';
 import BuyerFooter from '@/Components/Buyer/BuyerFooter';
+import SafeProductImage from '@/Components/Common/SafeProductImage';
 
 function resolveCartItemUrl(action, cartItemId) {
     if (typeof window !== 'undefined' && typeof window.route === 'function') {
@@ -336,18 +337,14 @@ export default function CartIndex({ cart_items: serverCartItems }) {
                                                 />
 
                                                 {/* Thumbnail Image Box */}
-                                                <div className="h-20 w-20 sm:h-24 sm:w-24 bg-slate-50 dark:bg-white rounded-xl p-2 flex items-center justify-center shrink-0 overflow-hidden border border-slate-100 dark:border-slate-700/50">
-                                                    {item.image_url ? (
-                                                        <img
-                                                            src={item.image_url}
-                                                            alt={item.name}
-                                                            className="max-h-full max-w-full object-contain"
-                                                        />
-                                                    ) : (
-                                                        <span className="text-[10px] text-center text-slate-400">
-                                                            Foto belum tersedia
-                                                        </span>
-                                                    )}
+                                                <div className="h-20 w-20 sm:h-24 sm:w-24 bg-slate-50 dark:bg-[#12161F] rounded-xl p-2 flex items-center justify-center shrink-0 overflow-hidden border border-slate-100 dark:border-slate-800">
+                                                    <SafeProductImage
+                                                        src={item.image_url}
+                                                        alt={item.name}
+                                                        className="max-h-full max-w-full object-contain"
+                                                        icon={item.type === 'service' ? 'wrench' : 'package'}
+                                                        compact
+                                                    />
                                                 </div>
 
                                                 {/* Details */}

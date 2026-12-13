@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import SellerLayout from '@/Layouts/SellerLayout';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
 import {
@@ -49,6 +49,14 @@ export default function SellerSettingsIndex({ admin = {}, company = {} }) {
         Array.isArray(company?.bank_accounts) ? company.bank_accounts : []
     );
     const [isSavingCompany, setIsSavingCompany] = useState(false);
+
+    useEffect(() => {
+        accountForm.setData({
+            name: admin?.name || '',
+            email: admin?.email || '',
+            phone: admin?.phone || '',
+        });
+    }, [admin?.name, admin?.email, admin?.phone]);
 
     const handleAccountSubmit = (e) => {
         e.preventDefault();
@@ -113,8 +121,11 @@ export default function SellerSettingsIndex({ admin = {}, company = {} }) {
     const firstError =
         errors?.whatsapp_number ||
         errors?.company_name ||
+        errors?.display_phone ||
+        errors?.bank_accounts ||
         errors?.name ||
         errors?.email ||
+        errors?.phone ||
         errors?.current_password ||
         errors?.password;
 
@@ -122,12 +133,15 @@ export default function SellerSettingsIndex({ admin = {}, company = {} }) {
         <SellerLayout title="Pengaturan Akun & Portal Vendor">
             <Head title="Pengaturan Akun & Portal Vendor — CV. Putra Nugraha" />
 
-            <div className="space-y-6 max-w-5xl">
+            <div className="space-y-6">
                 <div>
-                    <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+                    <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                        CV. PUTRA NUGRAHA - Perdagangan Barang dan Jasa
+                    </div>
+                    <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight mt-0.5">
                         Pengaturan Akun Owner &amp; Identitas Perusahaan
                     </h1>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                         Kelola profil akun pengelola tunggal, nomor WhatsApp resmi (dipakai otomatis di link konfirmasi pesanan), NPWP, dan rekening bank perusahaan.
                     </p>
                 </div>
@@ -149,132 +163,144 @@ export default function SellerSettingsIndex({ admin = {}, company = {} }) {
                 {/* 1. IDENTITAS PERUSAHAAN & REKENING */}
                 <form
                     onSubmit={handleCompanySubmit}
-                    className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171B26] p-6 space-y-5 shadow-sm text-xs"
+                    className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171B26] p-5 sm:p-6 space-y-5 shadow-2xs text-xs"
                 >
-                    <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
-                        <Building2 className="h-4 w-4 text-blue-600" />
-                        <h2 className="text-sm font-bold">Identitas Resmi CV. Putra Nugraha &amp; Kontak WhatsApp</h2>
+                    <div className="flex items-center gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-3.5">
+                        <div className="p-1.5 rounded-lg bg-[#086f8e]/10 text-[#086f8e] dark:text-[#38bdf8]">
+                            <Building2 className="h-4 w-4" />
+                        </div>
+                        <div>
+                            <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+                                Identitas Resmi CV. Putra Nugraha &amp; Kontak WhatsApp
+                            </h2>
+                            <p className="text-[11px] text-slate-400">
+                                Informasi ini tampil pada header portal, invoice resmi, dan tautan konsultasi WhatsApp
+                            </p>
+                        </div>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="space-y-1">
-                            <label className="font-semibold">Nama Perusahaan *</label>
+                            <label className="font-semibold text-slate-700 dark:text-slate-300">Nama Perusahaan *</label>
                             <input
                                 type="text"
                                 required
                                 value={companyName}
                                 onChange={(e) => setCompanyName(e.target.value)}
-                                className="w-full rounded-xl bg-slate-50 dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-xs"
+                                className="w-full h-10 rounded-xl bg-slate-50 dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3.5 text-xs focus:border-[#086f8e] focus:ring-1 focus:ring-[#086f8e]"
                             />
                         </div>
 
                         <div className="space-y-1">
-                            <label className="font-semibold">Tagline / Bidang Usaha</label>
+                            <label className="font-semibold text-slate-700 dark:text-slate-300">Tagline / Bidang Usaha</label>
                             <input
                                 type="text"
                                 value={tagline}
                                 onChange={(e) => setTagline(e.target.value)}
-                                className="w-full rounded-xl bg-slate-50 dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-xs"
+                                className="w-full h-10 rounded-xl bg-slate-50 dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3.5 text-xs focus:border-[#086f8e] focus:ring-1 focus:ring-[#086f8e]"
                             />
                         </div>
 
                         <div className="space-y-1">
-                            <label className="font-semibold">Nomor WhatsApp Resmi (Format 628xxx, tanpa spasi) *</label>
+                            <label className="font-semibold text-slate-700 dark:text-slate-300">Nomor WhatsApp Resmi (Format 628xxx, tanpa spasi) *</label>
                             <input
                                 type="text"
                                 required
                                 value={whatsappNumber}
                                 onChange={(e) => setWhatsappNumber(e.target.value)}
                                 placeholder="6281320777874"
-                                className="w-full rounded-xl bg-slate-50 dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-xs font-mono"
+                                className="w-full h-10 rounded-xl bg-slate-50 dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3.5 text-xs font-mono focus:border-[#086f8e] focus:ring-1 focus:ring-[#086f8e]"
                             />
                         </div>
 
                         <div className="space-y-1">
-                            <label className="font-semibold">Format Tampilan Nomor Telepon *</label>
+                            <label className="font-semibold text-slate-700 dark:text-slate-300">Format Tampilan Nomor Telepon *</label>
                             <input
                                 type="text"
                                 required
                                 value={displayPhone}
                                 onChange={(e) => setDisplayPhone(e.target.value)}
                                 placeholder="(+62) 813-2077-7874"
-                                className="w-full rounded-xl bg-slate-50 dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-xs"
+                                className="w-full h-10 rounded-xl bg-slate-50 dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3.5 text-xs focus:border-[#086f8e] focus:ring-1 focus:ring-[#086f8e]"
                             />
                         </div>
 
                         <div className="space-y-1">
-                            <label className="font-semibold">NPWP Perusahaan</label>
+                            <label className="font-semibold text-slate-700 dark:text-slate-300">NPWP Perusahaan</label>
                             <input
                                 type="text"
                                 value={npwp}
                                 onChange={(e) => setNpwp(e.target.value)}
                                 placeholder="Masukkan NPWP resmi perusahaan"
-                                className="w-full rounded-xl bg-slate-50 dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-xs font-mono"
+                                className="w-full h-10 rounded-xl bg-slate-50 dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3.5 text-xs font-mono focus:border-[#086f8e] focus:ring-1 focus:ring-[#086f8e]"
                             />
                         </div>
 
                         <div className="space-y-1">
-                            <label className="font-semibold">Email Resmi Perusahaan</label>
+                            <label className="font-semibold text-slate-700 dark:text-slate-300">Email Resmi Perusahaan</label>
                             <input
                                 type="email"
                                 value={companyEmail}
                                 onChange={(e) => setCompanyEmail(e.target.value)}
-                                className="w-full rounded-xl bg-slate-50 dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-xs"
+                                className="w-full h-10 rounded-xl bg-slate-50 dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3.5 text-xs focus:border-[#086f8e] focus:ring-1 focus:ring-[#086f8e]"
                             />
                         </div>
 
                         <div className="md:col-span-2 space-y-1">
-                            <label className="font-semibold">Alamat Kantor / Gudang</label>
+                            <label className="font-semibold text-slate-700 dark:text-slate-300">Alamat Kantor / Gudang</label>
                             <textarea
                                 rows="2"
                                 value={address}
                                 onChange={(e) => setAddress(e.target.value)}
-                                className="w-full rounded-xl bg-slate-50 dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-xs resize-none"
+                                className="w-full rounded-xl bg-slate-50 dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-xs resize-none focus:border-[#086f8e] focus:ring-1 focus:ring-[#086f8e]"
                             />
                         </div>
 
                         <div className="space-y-1">
-                            <label className="font-semibold">Catatan Pajak Default</label>
+                            <label className="font-semibold text-slate-700 dark:text-slate-300">Catatan Pajak Default</label>
                             <input
                                 type="text"
                                 value={taxNote}
                                 onChange={(e) => setTaxNote(e.target.value)}
-                                className="w-full rounded-xl bg-slate-50 dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-xs"
+                                className="w-full h-10 rounded-xl bg-slate-50 dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3.5 text-xs focus:border-[#086f8e] focus:ring-1 focus:ring-[#086f8e]"
                             />
                         </div>
 
                         <div className="space-y-1">
-                            <label className="font-semibold">Ketentuan Pembayaran Default</label>
+                            <label className="font-semibold text-slate-700 dark:text-slate-300">Ketentuan Pembayaran Default</label>
                             <input
                                 type="text"
                                 value={defaultPaymentTerms}
                                 onChange={(e) => setDefaultPaymentTerms(e.target.value)}
-                                className="w-full rounded-xl bg-slate-50 dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-xs"
+                                className="w-full h-10 rounded-xl bg-slate-50 dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3.5 text-xs focus:border-[#086f8e] focus:ring-1 focus:ring-[#086f8e]"
                             />
                         </div>
 
-                        <label className="md:col-span-2 inline-flex items-center gap-2 cursor-pointer">
+                        <label className="md:col-span-2 inline-flex items-center gap-2 cursor-pointer pt-1">
                             <input
                                 type="checkbox"
                                 checked={isPkp}
                                 onChange={(e) => setIsPkp(e.target.checked)}
-                                className="rounded border-slate-300 text-blue-600"
+                                className="h-4 w-4 rounded border-slate-300 text-[#086f8e] focus:ring-[#086f8e] cursor-pointer"
                             />
-                            <span className="font-semibold">Berstatus Pengusaha Kena Pajak (PKP — menerbitkan e-Faktur PPN 11%)</span>
+                            <span className="font-semibold text-slate-700 dark:text-slate-300">
+                                Berstatus Pengusaha Kena Pajak (PKP &mdash; menerbitkan e-Faktur PPN 11%)
+                            </span>
                         </label>
                     </div>
 
                     {/* Rekening Bank Manual */}
-                    <div className="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
-                        <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2 font-bold">
-                                <Landmark className="h-4 w-4 text-blue-600" />
-                                <span>Daftar Rekening Transfer Resmi Perusahaan</span>
+                    <div className="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
+                                <Landmark className="h-4 w-4 text-[#086f8e] dark:text-[#38bdf8]" />
+                                <span>Daftar Rekening Transfer Resmi Perusahaan ({bankAccounts.length}/5)</span>
                             </div>
                             <button
                                 type="button"
+                                disabled={bankAccounts.length >= 5}
                                 onClick={handleAddBank}
-                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 font-semibold"
+                                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#12161F] hover:border-[#086f8e] hover:bg-slate-50 dark:hover:bg-slate-800 text-[#086f8e] dark:text-[#38bdf8] font-semibold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                             >
                                 <Plus className="h-3.5 w-3.5" />
                                 <span>Tambah Rekening</span>
@@ -293,7 +319,7 @@ export default function SellerSettingsIndex({ admin = {}, company = {} }) {
                                             placeholder="Nama Bank (cth: Bank Mandiri)"
                                             value={bank.bank_name}
                                             onChange={(e) => handleBankChange(idx, 'bank_name', e.target.value)}
-                                            className="sm:col-span-3 rounded-lg bg-white dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs"
+                                            className="sm:col-span-3 h-9 rounded-lg bg-white dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3 text-xs focus:border-[#086f8e] focus:ring-1 focus:ring-[#086f8e]"
                                         />
                                         <input
                                             type="text"
@@ -301,7 +327,7 @@ export default function SellerSettingsIndex({ admin = {}, company = {} }) {
                                             placeholder="Nomor Rekening"
                                             value={bank.account_number}
                                             onChange={(e) => handleBankChange(idx, 'account_number', e.target.value)}
-                                            className="sm:col-span-4 rounded-lg bg-white dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs font-mono"
+                                            className="sm:col-span-4 h-9 rounded-lg bg-white dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3 text-xs font-mono focus:border-[#086f8e] focus:ring-1 focus:ring-[#086f8e]"
                                         />
                                         <input
                                             type="text"
@@ -309,12 +335,13 @@ export default function SellerSettingsIndex({ admin = {}, company = {} }) {
                                             placeholder="Atas Nama"
                                             value={bank.account_holder}
                                             onChange={(e) => handleBankChange(idx, 'account_holder', e.target.value)}
-                                            className="sm:col-span-4 rounded-lg bg-white dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs"
+                                            className="sm:col-span-4 h-9 rounded-lg bg-white dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3 text-xs focus:border-[#086f8e] focus:ring-1 focus:ring-[#086f8e]"
                                         />
                                         <button
                                             type="button"
                                             onClick={() => handleRemoveBank(idx)}
-                                            className="sm:col-span-1 p-2 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-lg justify-self-end"
+                                            aria-label={`Hapus rekening ${bank.bank_name || idx + 1}`}
+                                            className="sm:col-span-1 h-9 w-9 inline-flex items-center justify-center text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-lg justify-self-end transition cursor-pointer"
                                         >
                                             <Trash2 className="h-4 w-4" />
                                         </button>
@@ -324,11 +351,11 @@ export default function SellerSettingsIndex({ admin = {}, company = {} }) {
                         )}
                     </div>
 
-                    <div className="flex justify-end pt-2">
+                    <div className="flex justify-end pt-2 border-t border-slate-100 dark:border-slate-800">
                         <button
                             type="submit"
                             disabled={isSavingCompany}
-                            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-bold"
+                            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#086f8e] hover:bg-[#065871] disabled:opacity-50 text-white font-bold shadow-xs transition cursor-pointer"
                         >
                             <Save className="h-4 w-4" />
                             <span>{isSavingCompany ? 'Menyimpan...' : 'Simpan Pengaturan Perusahaan'}</span>
@@ -340,101 +367,127 @@ export default function SellerSettingsIndex({ admin = {}, company = {} }) {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <form
                         onSubmit={handleAccountSubmit}
-                        className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171B26] p-6 space-y-4 shadow-sm text-xs"
+                        className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171B26] p-5 sm:p-6 space-y-4 shadow-2xs text-xs flex flex-col justify-between"
                     >
-                        <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
-                            <User className="h-4 w-4 text-blue-600" />
-                            <h2 className="text-sm font-bold">Profil Akun Pengelola (Owner)</h2>
+                        <div className="space-y-4">
+                            <div className="flex items-center gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-3">
+                                <div className="p-1.5 rounded-lg bg-[#086f8e]/10 text-[#086f8e] dark:text-[#38bdf8]">
+                                    <User className="h-4 w-4" />
+                                </div>
+                                <h2 className="text-sm font-bold text-slate-900 dark:text-white">Profil Akun Pengelola (Owner)</h2>
+                            </div>
+                            <div className="space-y-3">
+                                <div className="space-y-1">
+                                    <label className="font-semibold text-slate-700 dark:text-slate-300">Nama Lengkap *</label>
+                                    <input
+                                        type="text"
+                                        required
+                                        value={accountForm.data.name}
+                                        onChange={(e) => accountForm.setData('name', e.target.value)}
+                                        className="w-full h-10 rounded-xl bg-slate-50 dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3.5 text-xs focus:border-[#086f8e] focus:ring-1 focus:ring-[#086f8e]"
+                                    />
+                                    {accountForm.errors.name && (
+                                        <p className="text-[11px] text-rose-500">{accountForm.errors.name}</p>
+                                    )}
+                                </div>
+                                <div className="space-y-1">
+                                    <label className="font-semibold text-slate-700 dark:text-slate-300">Email Login *</label>
+                                    <input
+                                        type="email"
+                                        required
+                                        value={accountForm.data.email}
+                                        onChange={(e) => accountForm.setData('email', e.target.value)}
+                                        className="w-full h-10 rounded-xl bg-slate-50 dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3.5 text-xs focus:border-[#086f8e] focus:ring-1 focus:ring-[#086f8e]"
+                                    />
+                                    {accountForm.errors.email && (
+                                        <p className="text-[11px] text-rose-500">{accountForm.errors.email}</p>
+                                    )}
+                                </div>
+                                <div className="space-y-1">
+                                    <label className="font-semibold text-slate-700 dark:text-slate-300">No. HP / WhatsApp</label>
+                                    <input
+                                        type="text"
+                                        value={accountForm.data.phone}
+                                        onChange={(e) => accountForm.setData('phone', e.target.value)}
+                                        className="w-full h-10 rounded-xl bg-slate-50 dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3.5 text-xs focus:border-[#086f8e] focus:ring-1 focus:ring-[#086f8e]"
+                                    />
+                                    {accountForm.errors.phone && (
+                                        <p className="text-[11px] text-rose-500">{accountForm.errors.phone}</p>
+                                    )}
+                                </div>
+                            </div>
                         </div>
-                        <div className="space-y-3">
-                            <div className="space-y-1">
-                                <label className="font-semibold">Nama Lengkap *</label>
-                                <input
-                                    type="text"
-                                    required
-                                    value={accountForm.data.name}
-                                    onChange={(e) => accountForm.setData('name', e.target.value)}
-                                    className="w-full rounded-xl bg-slate-50 dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-xs"
-                                />
-                            </div>
-                            <div className="space-y-1">
-                                <label className="font-semibold">Email Login *</label>
-                                <input
-                                    type="email"
-                                    required
-                                    value={accountForm.data.email}
-                                    onChange={(e) => accountForm.setData('email', e.target.value)}
-                                    className="w-full rounded-xl bg-slate-50 dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-xs"
-                                />
-                            </div>
-                            <div className="space-y-1">
-                                <label className="font-semibold">No. HP / WhatsApp</label>
-                                <input
-                                    type="text"
-                                    value={accountForm.data.phone}
-                                    onChange={(e) => accountForm.setData('phone', e.target.value)}
-                                    className="w-full rounded-xl bg-slate-50 dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-xs"
-                                />
-                            </div>
-                        </div>
-                        <div className="flex justify-end">
+                        <div className="flex justify-end pt-2 border-t border-slate-100 dark:border-slate-800">
                             <button
                                 type="submit"
                                 disabled={accountForm.processing}
-                                className="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-blue-600 text-white font-bold"
+                                className="px-4 py-2.5 rounded-xl bg-[#086f8e] hover:bg-[#065871] disabled:opacity-50 text-white font-bold transition cursor-pointer"
                             >
-                                Simpan Profil Akun
+                                {accountForm.processing ? 'Menyimpan...' : 'Simpan Profil Akun'}
                             </button>
                         </div>
                     </form>
 
                     <form
                         onSubmit={handlePasswordSubmit}
-                        className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171B26] p-6 space-y-4 shadow-sm text-xs"
+                        className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171B26] p-5 sm:p-6 space-y-4 shadow-2xs text-xs flex flex-col justify-between"
                     >
-                        <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
-                            <Lock className="h-4 w-4 text-blue-600" />
-                            <h2 className="text-sm font-bold">Ubah Kata Sandi Admin</h2>
+                        <div className="space-y-4">
+                            <div className="flex items-center gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-3">
+                                <div className="p-1.5 rounded-lg bg-[#086f8e]/10 text-[#086f8e] dark:text-[#38bdf8]">
+                                    <Lock className="h-4 w-4" />
+                                </div>
+                                <h2 className="text-sm font-bold text-slate-900 dark:text-white">Ubah Kata Sandi Admin</h2>
+                            </div>
+                            <div className="space-y-3">
+                                <div className="space-y-1">
+                                    <label className="font-semibold text-slate-700 dark:text-slate-300">Kata Sandi Saat Ini *</label>
+                                    <input
+                                        type="password"
+                                        required
+                                        value={passwordForm.data.current_password}
+                                        onChange={(e) => passwordForm.setData('current_password', e.target.value)}
+                                        className="w-full h-10 rounded-xl bg-slate-50 dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3.5 text-xs focus:border-[#086f8e] focus:ring-1 focus:ring-[#086f8e]"
+                                    />
+                                    {passwordForm.errors.current_password && (
+                                        <p className="text-[11px] text-rose-500">{passwordForm.errors.current_password}</p>
+                                    )}
+                                </div>
+                                <div className="space-y-1">
+                                    <label className="font-semibold text-slate-700 dark:text-slate-300">Kata Sandi Baru *</label>
+                                    <input
+                                        type="password"
+                                        required
+                                        value={passwordForm.data.password}
+                                        onChange={(e) => passwordForm.setData('password', e.target.value)}
+                                        className="w-full h-10 rounded-xl bg-slate-50 dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3.5 text-xs focus:border-[#086f8e] focus:ring-1 focus:ring-[#086f8e]"
+                                    />
+                                    {passwordForm.errors.password && (
+                                        <p className="text-[11px] text-rose-500">{passwordForm.errors.password}</p>
+                                    )}
+                                </div>
+                                <div className="space-y-1">
+                                    <label className="font-semibold text-slate-700 dark:text-slate-300">Konfirmasi Kata Sandi Baru *</label>
+                                    <input
+                                        type="password"
+                                        required
+                                        value={passwordForm.data.password_confirmation}
+                                        onChange={(e) => passwordForm.setData('password_confirmation', e.target.value)}
+                                        className="w-full h-10 rounded-xl bg-slate-50 dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3.5 text-xs focus:border-[#086f8e] focus:ring-1 focus:ring-[#086f8e]"
+                                    />
+                                    {passwordForm.errors.password_confirmation && (
+                                        <p className="text-[11px] text-rose-500">{passwordForm.errors.password_confirmation}</p>
+                                    )}
+                                </div>
+                            </div>
                         </div>
-                        <div className="space-y-3">
-                            <div className="space-y-1">
-                                <label className="font-semibold">Kata Sandi Saat Ini *</label>
-                                <input
-                                    type="password"
-                                    required
-                                    value={passwordForm.data.current_password}
-                                    onChange={(e) => passwordForm.setData('current_password', e.target.value)}
-                                    className="w-full rounded-xl bg-slate-50 dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-xs"
-                                />
-                            </div>
-                            <div className="space-y-1">
-                                <label className="font-semibold">Kata Sandi Baru *</label>
-                                <input
-                                    type="password"
-                                    required
-                                    value={passwordForm.data.password}
-                                    onChange={(e) => passwordForm.setData('password', e.target.value)}
-                                    className="w-full rounded-xl bg-slate-50 dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-xs"
-                                />
-                            </div>
-                            <div className="space-y-1">
-                                <label className="font-semibold">Konfirmasi Kata Sandi Baru *</label>
-                                <input
-                                    type="password"
-                                    required
-                                    value={passwordForm.data.password_confirmation}
-                                    onChange={(e) => passwordForm.setData('password_confirmation', e.target.value)}
-                                    className="w-full rounded-xl bg-slate-50 dark:bg-[#0C0D12] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-xs"
-                                />
-                            </div>
-                        </div>
-                        <div className="flex justify-end">
+                        <div className="flex justify-end pt-2 border-t border-slate-100 dark:border-slate-800">
                             <button
                                 type="submit"
                                 disabled={passwordForm.processing}
-                                className="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-blue-600 text-white font-bold"
+                                className="px-4 py-2.5 rounded-xl bg-[#086f8e] hover:bg-[#065871] disabled:opacity-50 text-white font-bold transition cursor-pointer"
                             >
-                                Perbarui Kata Sandi
+                                {passwordForm.processing ? 'Memperbarui...' : 'Perbarui Kata Sandi'}
                             </button>
                         </div>
                     </form>

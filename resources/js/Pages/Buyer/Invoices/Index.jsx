@@ -1,16 +1,10 @@
 import { useState } from 'react';
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import {
     Search,
-    Building2,
-    LayoutDashboard,
-    Package,
     FileText,
     Receipt,
-    Wrench,
-    LogOut,
     Download,
-    CheckCircle2,
     Printer,
     FileCheck2,
     Percent,
@@ -18,7 +12,7 @@ import {
 import { formatRupiah } from '@/Components/Buyer/ProductCard';
 import BuyerNavbar from '@/Components/Buyer/BuyerNavbar';
 import BuyerFooter from '@/Components/Buyer/BuyerFooter';
-import { getBuyerClientProfile } from '@/Utils/buyerProfile';
+import BuyerSidebar from '@/Components/Buyer/BuyerSidebar';
 
 const TYPE_STYLES = {
     invoice: 'bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-500/30',
@@ -33,20 +27,8 @@ export default function InvoicesIndex({
     summary = {},
     filters = {},
 }) {
-    const { props } = usePage();
-    const client = getBuyerClientProfile(props?.auth?.user);
-
     const [searchQuery, setSearchQuery] = useState(filters?.search || '');
     const activeType = filters?.type || 'all';
-
-    const sidebarMenuItems = [
-        { id: 'overview', label: 'Ringkasan Dashboard', icon: LayoutDashboard, href: '/buyer/dashboard' },
-        { id: 'orders', label: 'Riwayat Pesanan & Pengiriman', icon: Package, href: '/buyer/orders' },
-        { id: 'rfq', label: 'Status Pengajuan RFQ / SPH', icon: FileText, href: '/buyer/quotations' },
-        { id: 'invoices', label: `Dokumen & Faktur (${counts.all ?? 0})`, icon: Receipt, href: '/buyer/invoices' },
-        { id: 'services', label: 'Jadwal Instalasi & Servis', icon: Wrench, href: '/buyer/services' },
-        { id: 'company', label: 'Profil Perusahaan & Verifikasi', icon: Building2, href: '/buyer/profile' },
-    ];
 
     const documentTabs = [
         { id: 'all', label: `Semua Dokumen (${counts.all ?? 0})` },
@@ -75,60 +57,10 @@ export default function InvoicesIndex({
 
             <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                    {/* LEFT SIDEBAR */}
-                    <aside className="lg:col-span-3 space-y-5">
-                        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171B26] p-4 sm:p-5 space-y-3 shadow-sm">
-                            <div className="flex items-start gap-3">
-                                <div className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-[#086f8e] dark:text-[#38bdf8] shrink-0 mt-0.5 border border-slate-200 dark:border-slate-700">
-                                    <Building2 className="h-5 w-5" />
-                                </div>
-                                <div className="space-y-1 min-w-0">
-                                    <h2 className="text-sm font-bold text-slate-900 dark:text-white leading-tight truncate">
-                                        {client.company_name}
-                                    </h2>
-                                    <p className="text-xs text-slate-500 dark:text-slate-400">PIC: {client.pic_name}</p>
-                                </div>
-                            </div>
-
-                            <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[10px] font-semibold w-full ${client.badge_class}`}>
-                                <CheckCircle2 className="h-3 w-3 shrink-0" />
-                                <span className="truncate">{client.tax_status}</span>
-                            </div>
-                        </div>
-
-                        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171B26] p-2 space-y-1 shadow-sm">
-                            {sidebarMenuItems.map((item) => {
-                                const IconComponent = item.icon;
-                                const isActive = item.id === 'invoices';
-                                return (
-                                    <Link
-                                        key={item.id}
-                                        href={item.href}
-                                        className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all text-left ${
-                                            isActive
-                                                ? 'bg-blue-600 text-white shadow-md shadow-blue-900/30'
-                                                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
-                                        }`}
-                                    >
-                                        <IconComponent className={`h-4 w-4 shrink-0 ${isActive ? 'text-white' : 'text-slate-500 dark:text-slate-400'}`} />
-                                        <span className="truncate">{item.label}</span>
-                                    </Link>
-                                );
-                            })}
-                        </div>
-
-                        <div className="pt-1 px-1">
-                            <Link
-                                href="/logout"
-                                method="post"
-                                as="button"
-                                className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors"
-                            >
-                                <LogOut className="h-3.5 w-3.5" />
-                                <span>Keluar Akun</span>
-                            </Link>
-                        </div>
-                    </aside>
+                    <BuyerSidebar
+                        active="invoices"
+                        counts={{ invoices: counts.all ?? 0 }}
+                    />
 
                     {/* RIGHT CONTENT */}
                     <div className="lg:col-span-9 space-y-6">

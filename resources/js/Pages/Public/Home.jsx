@@ -84,8 +84,8 @@ export default function Home() {
                         <div className="lg:col-span-7 space-y-6">
                             
                             <h1 className="font-display text-3xl sm:text-5xl lg:text-[54px] font-extrabold text-slate-900 dark:text-white tracking-[-0.01em] leading-[1.18] uppercase">
-                                Solusi IT, Jaringan &amp;<br className="hidden sm:inline" />
-                                Supplier Terpercaya<br className="hidden sm:inline" />
+                                Solusi IT, Jaringan &amp;{' '}<br className="hidden sm:inline" />
+                                Supplier Terpercaya{' '}<br className="hidden sm:inline" />
                                 Untuk Bisnis Anda
                             </h1>
 
@@ -94,27 +94,23 @@ export default function Home() {
                             </p>
 
                             <div className="pt-2 flex flex-wrap items-center gap-4">
+                                <Link
+                                    href="/katalog"
+                                    className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold transition-all shadow-lg shadow-blue-600/25 hover:-translate-y-0.5 active:scale-95"
+                                >
+                                    <span>Lihat Katalog Produk</span>
+                                    <ArrowRight className="h-4 w-4" />
+                                </Link>
+
                                 <a
                                     href="#kontak"
                                     onClick={(e) => {
                                         e.preventDefault();
                                         document.querySelector('#kontak')?.scrollIntoView({ behavior: 'smooth' });
                                     }}
-                                    className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold transition-all shadow-lg shadow-blue-600/25 hover:-translate-y-0.5 active:scale-95"
-                                >
-                                    <span>Konsultasi Pengadaan</span>
-                                    <ArrowRight className="h-4 w-4" />
-                                </a>
-
-                                <a
-                                    href="#layanan"
-                                    onClick={(e) => {
-                                        e.preventDefault();
-                                        document.querySelector('#layanan')?.scrollIntoView({ behavior: 'smooth' });
-                                    }}
                                     className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/40 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 hover:text-slate-900 dark:text-slate-200 dark:hover:text-white text-sm font-medium transition-colors shadow-sm"
                                 >
-                                    <span>Lihat Layanan &amp; Produk</span>
+                                    <span>Konsultasi Pengadaan</span>
                                 </a>
                             </div>
                         </div>
@@ -229,25 +225,28 @@ export default function Home() {
                                 Layanan &amp; Produk
                             </h2>
                         </div>
-                        <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base max-w-md md:text-right leading-relaxed font-normal">
-                            Kebutuhan teknologi perusahaan Anda, ditangani secara menyeluruh dalam satu kemitraan.
-                        </p>
+                        <div className="flex flex-col md:items-end gap-3">
+                            <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base max-w-md md:text-right leading-relaxed font-normal">
+                                Kebutuhan teknologi perusahaan Anda, ditangani secara menyeluruh dalam satu kemitraan.
+                            </p>
+                            <Link
+                                href="/katalog"
+                                className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-500 dark:hover:text-blue-300 transition-colors self-start md:self-auto"
+                            >
+                                <span>Buka Katalog Lengkap</span>
+                                <ArrowRight className="h-4 w-4" />
+                            </Link>
+                        </div>
                     </div>
 
                     {/* 4 Cards Grid */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                         {services.map((service, index) => {
                             const IconComponent = service.icon;
-                            return (
-                                <a
-                                    key={index}
-                                    href="#kontak"
-                                    onClick={(e) => {
-                                        e.preventDefault();
-                                        document.querySelector('#kontak')?.scrollIntoView({ behavior: 'smooth' });
-                                    }}
-                                    className="group relative rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white dark:bg-[#171B26]/90 hover:bg-slate-50 dark:hover:bg-[#1E2434] p-6 sm:p-7 flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 hover:border-blue-500/40 hover:shadow-xl shadow-sm dark:shadow-none"
-                                >
+                            const isAnchor = service.href.startsWith('#');
+                            const cardClass = "group relative rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white dark:bg-[#171B26]/90 hover:bg-slate-50 dark:hover:bg-[#1E2434] p-6 sm:p-7 flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 hover:border-blue-500/40 hover:shadow-xl shadow-sm dark:shadow-none";
+                            const cardBody = (
+                                <>
                                     <div className="space-y-4">
                                         <div className="h-11 w-11 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-600 dark:text-blue-400 group-hover:bg-blue-600 group-hover:text-white transition-colors duration-200">
                                             <IconComponent className="h-5 w-5" />
@@ -269,7 +268,29 @@ export default function Home() {
                                         </span>
                                         <ArrowUpRight className="h-4 w-4 text-slate-400 dark:text-slate-500 group-hover:text-blue-600 dark:group-hover:text-blue-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200" />
                                     </div>
+                                </>
+                            );
+
+                            return isAnchor ? (
+                                <a
+                                    key={index}
+                                    href={service.href}
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        document.querySelector(service.href)?.scrollIntoView({ behavior: 'smooth' });
+                                    }}
+                                    className={cardClass}
+                                >
+                                    {cardBody}
                                 </a>
+                            ) : (
+                                <Link
+                                    key={index}
+                                    href={service.href}
+                                    className={cardClass}
+                                >
+                                    {cardBody}
+                                </Link>
                             );
                         })}
                     </div>

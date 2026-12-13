@@ -99,11 +99,12 @@ class SellerCatalogTest extends TestCase
         $product = Product::query()->sole();
         $this->assertSame(['kapasitas' => '256 GB'], $product->specifications);
         $this->assertSame('450000.00', $product->price);
-        $this->assertSame('2.500', $product->stock_quantity);
+        $this->assertSame(3, $product->stock_quantity);
         $firstImage = $product->images()->sole();
         Storage::disk('public')->assertExists($firstImage->path);
         $this->getJson('/katalog/'.$product->id)->assertOk()
-            ->assertJsonPath('product.images.0.url', Storage::disk('public')->url($firstImage->path));
+            ->assertJsonPath('product.images.0.url', route('media.product-images.show', $firstImage, false));
+        $this->get($firstImage->url)->assertOk();
 
         $data['name'] = 'SSD Baru';
         $data['images'] = [$this->image()];
@@ -211,7 +212,7 @@ class SellerCatalogTest extends TestCase
             ->post('/seller/products', [
                 'category_id' => Category::factory()->create()->id,
                 'name' => 'Invalid amounts', 'type' => 'goods',
-                'price' => '1.001', 'stock_quantity' => '1000000000', 'moq' => '4294967296',
+                'price' => '1.001', 'stock_quantity' => '4294967296', 'moq' => '4294967296',
             ])->assertSessionHasErrors(['price', 'stock_quantity', 'moq']);
 
         $this->assertDatabaseCount('products', 0);
