@@ -11,9 +11,25 @@ class ProductImage extends Model
 {
     protected $appends = ['url'];
 
+    public static function storageDisk(): string
+    {
+        return (string) config('filesystems.product_images_disk', 'public');
+    }
+
     public function getUrlAttribute(): string
     {
-        return Storage::disk('public')->url($this->path);
+        if (str_starts_with($this->path, 'http://') || str_starts_with($this->path, 'https://')) {
+            return $this->path;
+        }
+
+        $disk = self::storageDisk();
+        $driver = config("filesystems.disks.{$disk}.driver");
+
+        if ($driver === 'local' && $this->exists) {
+            return route('media.product-images.show', $this, false);
+        }
+
+        return Storage::disk($disk)->url($this->path);
     }
 
     /** @use HasFactory<\\Database\\Factories\\ProductImageFactory> */

@@ -6,6 +6,7 @@ use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductImage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -83,7 +84,7 @@ class SellerProductController extends Controller
             return $paths;
         });
 
-        if ($paths !== [] && ! Storage::disk('public')->delete($paths)) {
+        if ($paths !== [] && ! Storage::disk(ProductImage::storageDisk())->delete($paths)) {
             report(new RuntimeException('Gagal membersihkan file gambar produk yang dihapus.'));
         }
 
@@ -110,7 +111,7 @@ class SellerProductController extends Controller
                 $sortOrder = (int) $product->images()->max('sort_order');
 
                 foreach ($request->file('images', []) as $image) {
-                    $path = $image->store('products', 'public');
+                    $path = $image->store('products', ProductImage::storageDisk());
 
                     if ($path === false) {
                         throw new RuntimeException('Gagal menyimpan gambar produk.');
@@ -122,7 +123,7 @@ class SellerProductController extends Controller
             });
         } catch (Throwable $exception) {
             if ($paths !== []) {
-                Storage::disk('public')->delete($paths);
+                Storage::disk(ProductImage::storageDisk())->delete($paths);
             }
 
             throw $exception;

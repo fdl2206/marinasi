@@ -15,6 +15,7 @@ import {
 import ProductCard, { formatRupiah } from '@/Components/Buyer/ProductCard';
 import BuyerNavbar from '@/Components/Buyer/BuyerNavbar';
 import BuyerFooter from '@/Components/Buyer/BuyerFooter';
+import SafeProductImage from '@/Components/Common/SafeProductImage';
 
 export default function ProductDetail({ 
     product,
@@ -142,11 +143,12 @@ export default function ProductDetail({
                         
                         {/* Main Image Box (White Rounded Container Sesuai Figma) */}
                         <div className="w-full h-72 sm:h-96 bg-white dark:bg-[#171B26] rounded-2xl p-6 flex items-center justify-center overflow-hidden shadow-sm dark:shadow-lg border border-slate-200 dark:border-slate-800 transition-colors">
-                            {activeImage ? <img
+                            <SafeProductImage
                                 src={activeImage}
                                 alt={product.name}
                                 className="max-h-full max-w-full object-contain transition-all duration-300 hover:scale-105"
-                            /> : <span className="text-sm text-slate-500">Foto belum tersedia</span>}
+                                icon={product.type === 'service' ? 'wrench' : 'package'}
+                            />
                         </div>
 
                         {/* Thumbnails Row + Warranty Badge */}
@@ -161,10 +163,12 @@ export default function ProductDetail({
                                             activeImage === img ? 'border-blue-600 shadow-md shadow-blue-500/20' : 'border-slate-200 dark:border-slate-800 opacity-80 hover:opacity-100'
                                         }`}
                                     >
-                                        <img
+                                        <SafeProductImage
                                             src={img}
                                             alt={`${product.name} thumb ${idx + 1}`}
                                             className="max-h-full max-w-full object-contain"
+                                            icon={product.type === 'service' ? 'wrench' : 'package'}
+                                            compact
                                         />
                                     </button>
                                 ))
@@ -174,10 +178,12 @@ export default function ProductDetail({
                                     onClick={() => setActiveImage(product.images?.[0] || activeImage)}
                                     className="h-14 sm:h-16 rounded-xl bg-white dark:bg-[#171B26] p-1.5 flex items-center justify-center border-2 border-blue-600 shadow-md shadow-blue-500/20 overflow-hidden"
                                 >
-                                    <img
+                                    <SafeProductImage
                                         src={product.images?.[0] || activeImage}
                                         alt={product.name}
                                         className="max-h-full max-w-full object-contain"
+                                        icon={product.type === 'service' ? 'wrench' : 'package'}
+                                        compact
                                     />
                                 </button>
                             ) : null}

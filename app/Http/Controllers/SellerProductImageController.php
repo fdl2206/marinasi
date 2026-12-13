@@ -18,7 +18,7 @@ class SellerProductImageController extends Controller
             $image->delete();
         });
 
-        if (! Storage::disk('public')->delete($image->path)) {
+        if (! Storage::disk(ProductImage::storageDisk())->delete($image->path)) {
             report(new RuntimeException('Gagal membersihkan file gambar produk yang dihapus.'));
         }
 

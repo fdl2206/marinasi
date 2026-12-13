@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, router } from '@inertiajs/react';
 import { Plus, Check, Loader2 } from 'lucide-react';
+import SafeProductImage from '@/Components/Common/SafeProductImage';
 
 /**
  * Helper untuk format Rupiah standar Indonesia.
@@ -89,18 +90,15 @@ export default function ProductCard({ product, onAddToCart, viewMode = 'grid' })
                 {/* Thumbnail */}
                 <Link 
                     href={`/buyer/products/${product.id}`}
-                    className="w-full sm:w-36 h-32 bg-slate-50 dark:bg-white rounded-xl p-2 flex items-center justify-center overflow-hidden shrink-0 cursor-pointer block border border-slate-100 dark:border-transparent"
+                    className="w-full sm:w-36 h-32 bg-slate-50 dark:bg-[#12161F] rounded-xl p-2 flex items-center justify-center overflow-hidden shrink-0 cursor-pointer block border border-slate-100 dark:border-slate-800"
                 >
-                    {product.image_url ? (
-                        <img
-                            src={product.image_url}
-                            alt={product.name}
-                            className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-200"
-                            loading="lazy"
-                        />
-                    ) : (
-                        <span className="text-xs text-slate-500">Foto belum tersedia</span>
-                    )}
+                    <SafeProductImage
+                        src={product.image_url}
+                        alt={product.name}
+                        className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-200"
+                        loading="lazy"
+                        icon={product.type === 'service' ? 'wrench' : 'package'}
+                    />
                 </Link>
 
                 {/* Details */}
@@ -179,17 +177,18 @@ export default function ProductCard({ product, onAddToCart, viewMode = 'grid' })
     return (
         <div className="group flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#171B26] p-3 sm:p-3.5 hover:border-blue-600/60 hover:shadow-xl hover:shadow-slate-200/50 dark:hover:shadow-blue-950/30 transition-all duration-200 shadow-sm">
             
-            {/* 1. Thumbnail Container (White Rounded Box seperti di Desain Figma) */}
+            {/* 1. Thumbnail Container */}
             <Link 
                 href={`/buyer/products/${product.id}`}
-                className="w-full h-36 sm:h-40 bg-slate-50 dark:bg-white rounded-xl p-3 flex items-center justify-center overflow-hidden shrink-0 cursor-pointer block border border-slate-100 dark:border-transparent"
+                className="w-full h-36 sm:h-40 bg-slate-50 dark:bg-[#12161F] rounded-xl p-3 flex items-center justify-center overflow-hidden shrink-0 cursor-pointer block border border-slate-100 dark:border-slate-800"
             >
-                {product.image_url ? <img
+                <SafeProductImage
                     src={product.image_url}
                     alt={product.name}
                     className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-200"
                     loading="lazy"
-                /> : <span className="text-xs text-slate-500">Foto belum tersedia</span>}
+                    icon={product.type === 'service' ? 'wrench' : 'package'}
+                />
             </Link>
 
             {/* 2. Card Content */}

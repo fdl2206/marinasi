@@ -8,6 +8,7 @@ use App\Http\Controllers\BuyerOrderController;
 use App\Http\Controllers\BuyerPaymentDocumentController;
 use App\Http\Controllers\BuyerRfqController;
 use App\Http\Controllers\BuyerVerificationController;
+use App\Http\Controllers\ProductImageController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicCatalogController;
 use App\Http\Controllers\SellerCategoryController;
@@ -50,6 +51,7 @@ Route::get('/tentang-kami', function () {
 
 Route::get('/katalog', [PublicCatalogController::class, 'index'])->name('catalog.index');
 Route::get('/katalog/{product}', [PublicCatalogController::class, 'show'])->name('catalog.show');
+Route::get('/media/product-images/{productImage}', [ProductImageController::class, 'show'])->name('media.product-images.show');
 
 Route::get('/portofolio', function () {
     return Inertia::render('Public/Portfolio');

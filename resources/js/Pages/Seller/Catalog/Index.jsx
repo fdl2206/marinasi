@@ -66,7 +66,7 @@ function formatStock(qty, unit) {
     }
 
     const numeric = Number(qty);
-    const formatted = Number.isInteger(numeric) ? String(numeric) : String(numeric);
+    const formatted = Number.isFinite(numeric) ? String(Math.round(numeric)) : String(qty);
     return `${formatted}${unit ? ` ${unit}` : ''}`;
 }
 
@@ -123,6 +123,14 @@ export default function SellerCatalogIndex({
     const [editingProduct, setEditingProduct] = useState(null);
     const [specRows, setSpecRows] = useState([]);
     const [deletingImageId, setDeletingImageId] = useState(null);
+    const [brokenImageUrls, setBrokenImageUrls] = useState({});
+
+    const markImageBroken = (url) => {
+        if (!url) return;
+        setBrokenImageUrls((prev) => (prev[url] ? prev : { ...prev, [url]: true }));
+    };
+
+    const isImageBroken = (url) => Boolean(url && brokenImageUrls[url]);
 
     const [isRestockModalOpen, setIsRestockModalOpen] = useState(false);
     const [restockTarget, setRestockTarget] = useState(null);
@@ -281,7 +289,7 @@ export default function SellerCatalogIndex({
             sku: item.sku ?? '',
             description: item.description ?? '',
             price: item.price !== null && item.price !== undefined ? String(Number(item.price)) : '',
-            stock_quantity: item.stock_quantity !== null && item.stock_quantity !== undefined ? String(Number(item.stock_quantity)) : '',
+            stock_quantity: item.stock_quantity !== null && item.stock_quantity !== undefined ? String(Math.round(Number(item.stock_quantity))) : '',
             stock_unit: item.stock_unit ?? '',
             moq: item.moq !== null && item.moq !== undefined ? String(item.moq) : '',
             is_active: Boolean(item.is_active),
@@ -390,8 +398,10 @@ export default function SellerCatalogIndex({
         e.preventDefault();
         if (!restockTarget) return;
 
-        const currentStock = restockTarget.stock_quantity !== null ? Number(restockTarget.stock_quantity) : 0;
-        const added = Number(restockQty) || 0;
+        const currentStock = restockTarget.stock_quantity !== null && restockTarget.stock_quantity !== undefined
+            ? Math.round(Number(restockTarget.stock_quantity) || 0)
+            : 0;
+        const added = Math.round(Number(restockQty) || 0);
         if (added <= 0) return;
 
         setRestockBusy(true);
@@ -1102,10 +1112,11 @@ export default function SellerCatalogIndex({
                                                     <td className="py-4 pl-5 sm:pl-6 pr-3 align-top">
                                                         <div className="flex items-start gap-3.5 min-w-0">
                                                             <div className="h-12 w-12 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center p-1 shrink-0 overflow-hidden">
-                                                                {coverUrl ? (
+                                                                {coverUrl && !isImageBroken(coverUrl) ? (
                                                                     <img
                                                                         src={coverUrl}
                                                                         alt={item.name}
+                                                                        onError={() => markImageBroken(coverUrl)}
                                                                         className="h-full w-full object-contain"
                                                                     />
                                                                 ) : (
@@ -1202,10 +1213,11 @@ export default function SellerCatalogIndex({
                                             <div className="flex items-start justify-between gap-3">
                                                 <div className="flex items-start gap-3 min-w-0">
                                                     <div className="h-12 w-12 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center p-1 shrink-0 overflow-hidden">
-                                                        {coverUrl ? (
+                                                        {coverUrl && !isImageBroken(coverUrl) ? (
                                                             <img
                                                                 src={coverUrl}
                                                                 alt={item.name}
+                                                                onError={() => markImageBroken(coverUrl)}
                                                                 className="h-full w-full object-contain"
                                                             />
                                                         ) : (
@@ -1489,7 +1501,8 @@ export default function SellerCatalogIndex({
                                             <input
                                                 type="number"
                                                 min="0"
-                                                step="0.001"
+                                                step="1"
+                                                inputMode="numeric"
                                                 value={productForm.data.stock_quantity}
                                                 onChange={(e) => productForm.setData('stock_quantity', e.target.value)}
                                                 placeholder="Kosongkan jika belum ada"
@@ -1617,7 +1630,16 @@ export default function SellerCatalogIndex({
                                                     key={img.id}
                                                     className="relative h-20 w-20 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-white p-1 flex items-center justify-center overflow-hidden"
                                                 >
-                                                    <img src={img.url} alt={img.alt_text || editingProduct.name} className="max-h-full max-w-full object-contain" />
+                                                    {!isImageBroken(img.url) ? (
+                                                        <img
+                                                            src={img.url}
+                                                            alt={img.alt_text || editingProduct.name}
+                                                            onError={() => markImageBroken(img.url)}
+                                                            className="max-h-full max-w-full object-contain"
+                                                        />
+                                                    ) : (
+                                                        <Box className="h-5 w-5 text-slate-400" />
+                                                    )}
                                                     <button
                                                         type="button"
                                                         disabled={deletingImageId === img.id}
@@ -1857,6 +1879,8 @@ export default function SellerCatalogIndex({
                             <input
                                 type="number"
                                 min="1"
+                                step="1"
+                                inputMode="numeric"
                                 required
                                 value={restockQty}
                                 onChange={(e) => setRestockQty(e.target.value)}

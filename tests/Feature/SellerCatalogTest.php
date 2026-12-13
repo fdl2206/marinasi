@@ -103,7 +103,8 @@ class SellerCatalogTest extends TestCase
         $firstImage = $product->images()->sole();
         Storage::disk('public')->assertExists($firstImage->path);
         $this->getJson('/katalog/'.$product->id)->assertOk()
-            ->assertJsonPath('product.images.0.url', Storage::disk('public')->url($firstImage->path));
+            ->assertJsonPath('product.images.0.url', route('media.product-images.show', $firstImage, false));
+        $this->get($firstImage->url)->assertOk();
 
         $data['name'] = 'SSD Baru';
         $data['images'] = [$this->image()];
