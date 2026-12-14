@@ -29,6 +29,11 @@ const STOCK_FILTER_LABELS = {
     unknown: 'Stok Belum Diisi',
 };
 
+const PUBLISH_FILTER_LABELS = {
+    active: 'Aktif',
+    inactive: 'Nonaktif',
+};
+
 function specsObjectToRows(specs) {
     if (!specs || typeof specs !== 'object') {
         return [];
@@ -87,6 +92,7 @@ export default function SellerCatalogIndex({
     const [selectedCategoryId, setSelectedCategoryId] = useState(filters.category_id || '');
     const [selectedType, setSelectedType] = useState(filters.type || '');
     const [stockFilter, setStockFilter] = useState(filters.stock_status || 'all');
+    const [publishFilter, setPublishFilter] = useState(filters.publish_status || 'all');
     const [isCategoryDropdownOpen, setIsCategoryDropdownOpen] = useState(false);
     const [categoryFilterSearch, setCategoryFilterSearch] = useState('');
     const categoryDropdownRef = useRef(null);
@@ -109,7 +115,8 @@ export default function SellerCatalogIndex({
         setSelectedCategoryId(filters.category_id || '');
         setSelectedType(filters.type || '');
         setStockFilter(filters.stock_status || 'all');
-    }, [filters.search, filters.category_id, filters.type, filters.stock_status]);
+        setPublishFilter(filters.publish_status || 'all');
+    }, [filters.search, filters.category_id, filters.type, filters.stock_status, filters.publish_status]);
 
     // Toast notification state
     const [toast, setToast] = useState(null);
@@ -170,6 +177,7 @@ export default function SellerCatalogIndex({
             category_id: selectedCategoryId,
             type: selectedType,
             stock_status: stockFilter,
+            publish_status: publishFilter,
             ...overrides,
         };
 
@@ -180,13 +188,18 @@ export default function SellerCatalogIndex({
                 category_id: next.category_id || undefined,
                 type: next.type || undefined,
                 stock_status: next.stock_status && next.stock_status !== 'all' ? next.stock_status : undefined,
+                publish_status: next.publish_status && next.publish_status !== 'all' ? next.publish_status : undefined,
             },
             { preserveState: true, preserveScroll: true, replace: true }
         );
     };
 
     const hasActiveFilters = Boolean(
-        (searchQuery || '').trim() || selectedCategoryId || selectedType || (stockFilter && stockFilter !== 'all')
+        (searchQuery || '').trim() ||
+            selectedCategoryId ||
+            selectedType ||
+            (stockFilter && stockFilter !== 'all') ||
+            (publishFilter && publishFilter !== 'all')
     );
 
     const resetAllFilters = () => {
@@ -194,11 +207,13 @@ export default function SellerCatalogIndex({
         setSelectedCategoryId('');
         setSelectedType('');
         setStockFilter('all');
+        setPublishFilter('all');
         applyServerFilters({
             search: '',
             category_id: '',
             type: '',
             stock_status: 'all',
+            publish_status: 'all',
         });
     };
 
@@ -772,7 +787,7 @@ export default function SellerCatalogIndex({
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800/80">
                         <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 flex-1">
                             {/* Searchable Category Selector Popover */}
-                            <div ref={categoryDropdownRef} className="relative sm:col-span-5">
+                            <div ref={categoryDropdownRef} className="relative sm:col-span-6 lg:col-span-4">
                                 <button
                                     type="button"
                                     onClick={() => setIsCategoryDropdownOpen((prev) => !prev)}
@@ -924,7 +939,7 @@ export default function SellerCatalogIndex({
                             </div>
 
                             {/* Type Select */}
-                            <div className="relative sm:col-span-3">
+                            <div className="relative sm:col-span-6 lg:col-span-2">
                                 <select
                                     aria-label="Filter tipe katalog"
                                     value={selectedType}
@@ -942,7 +957,7 @@ export default function SellerCatalogIndex({
                             </div>
 
                             {/* Stock Status Select */}
-                            <div className="relative sm:col-span-4">
+                            <div className="relative sm:col-span-6 lg:col-span-3">
                                 <SlidersHorizontal className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
                                 <select
                                     aria-label="Filter status stok"
@@ -958,6 +973,25 @@ export default function SellerCatalogIndex({
                                     <option value="critical">Stok Kritis (1–2)</option>
                                     <option value="out_of_stock">Stok Habis (0)</option>
                                     <option value="unknown">Stok Belum Diisi</option>
+                                </select>
+                                <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                            </div>
+
+                            {/* Publication Status Select */}
+                            <div className="relative sm:col-span-6 lg:col-span-3">
+                                <CheckCircle2 className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+                                <select
+                                    aria-label="Filter status publikasi"
+                                    value={publishFilter}
+                                    onChange={(e) => {
+                                        setPublishFilter(e.target.value);
+                                        applyServerFilters({ publish_status: e.target.value });
+                                    }}
+                                    className="w-full h-10 pl-9 pr-10 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#12161F] text-slate-700 dark:text-slate-200 focus:outline-none focus:border-[#086f8e] focus:ring-1 focus:ring-[#086f8e] cursor-pointer appearance-none bg-none"
+                                >
+                                    <option value="all">Semua Publikasi</option>
+                                    <option value="active">Aktif (Tayang)</option>
+                                    <option value="inactive">Nonaktif (Draft)</option>
                                 </select>
                                 <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                             </div>
@@ -1028,6 +1062,19 @@ export default function SellerCatalogIndex({
                                     className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 font-medium hover:bg-amber-100 dark:hover:bg-amber-950/60 cursor-pointer transition"
                                 >
                                     <span>Stok: {STOCK_FILTER_LABELS[stockFilter] || stockFilter}</span>
+                                    <X className="h-3 w-3" />
+                                </button>
+                            )}
+                            {publishFilter && publishFilter !== 'all' && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setPublishFilter('all');
+                                        applyServerFilters({ publish_status: 'all' });
+                                    }}
+                                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer transition"
+                                >
+                                    <span>Publikasi: {PUBLISH_FILTER_LABELS[publishFilter] || publishFilter}</span>
                                     <X className="h-3 w-3" />
                                 </button>
                             )}

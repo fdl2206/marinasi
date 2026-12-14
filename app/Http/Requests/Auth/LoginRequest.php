@@ -6,12 +6,19 @@ use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class LoginRequest extends FormRequest
 {
+    public const MAX_ATTEMPTS_BEFORE_LOCKOUT = 5;
+
+    public const LOCKOUT_DURATIONS_SECONDS = [60, 300, 900, 1800];
+
+    private const ATTEMPTS_TTL_SECONDS = 86400;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -42,11 +49,33 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
+        $key = $this->throttleKey();
+        $attemptsKey = self::attemptsCacheKey($key);
+
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
-            RateLimiter::hit($this->throttleKey());
+            $attempts = (int) Cache::get($attemptsKey, 0) + 1;
+            Cache::put($attemptsKey, $attempts, self::ATTEMPTS_TTL_SECONDS);
+
+            if ($attempts >= self::MAX_ATTEMPTS_BEFORE_LOCKOUT) {
+                $tierIndex = min($attempts - self::MAX_ATTEMPTS_BEFORE_LOCKOUT, count(self::LOCKOUT_DURATIONS_SECONDS) - 1);
+                $duration = self::LOCKOUT_DURATIONS_SECONDS[$tierIndex];
+
+                Cache::put(self::lockedUntilCacheKey($key), now()->getTimestamp() + $duration, $duration + 5);
+                event(new Lockout($this));
+
+                throw ValidationException::withMessages([
+                    'email' => self::lockoutMessage($duration),
+                    'lockout_seconds' => (string) $duration,
+                ]);
+            }
+
+            $remainingAttempts = self::MAX_ATTEMPTS_BEFORE_LOCKOUT - $attempts;
+            $message = $remainingAttempts === 1
+                ? 'Email atau kata sandi salah. Sisa 1 percobaan sebelum login dikunci sementara.'
+                : trans('auth.failed');
 
             throw ValidationException::withMessages([
-                'email' => trans('auth.failed'),
+                'email' => $message,
             ]);
         }
 
@@ -58,7 +87,7 @@ class LoginRequest extends FormRequest
             ]);
         }
 
-        RateLimiter::clear($this->throttleKey());
+        self::clearLockout((string) $this->string('email'), (string) $this->ip());
     }
 
     /**
@@ -68,20 +97,18 @@ class LoginRequest extends FormRequest
      */
     public function ensureIsNotRateLimited(): void
     {
-        if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
-            return;
+        $key = $this->throttleKey();
+        $lockedUntil = (int) Cache::get(self::lockedUntilCacheKey($key), 0);
+        $remaining = $lockedUntil - now()->getTimestamp();
+
+        if ($remaining > 0) {
+            event(new Lockout($this));
+
+            throw ValidationException::withMessages([
+                'email' => self::lockoutMessage($remaining),
+                'lockout_seconds' => (string) $remaining,
+            ]);
         }
-
-        event(new Lockout($this));
-
-        $seconds = RateLimiter::availableIn($this->throttleKey());
-
-        throw ValidationException::withMessages([
-            'email' => trans('auth.throttle', [
-                'seconds' => $seconds,
-                'minutes' => ceil($seconds / 60),
-            ]),
-        ]);
     }
 
     /**
@@ -89,6 +116,47 @@ class LoginRequest extends FormRequest
      */
     public function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+        return self::throttleKeyFor((string) $this->string('email'), (string) $this->ip());
+    }
+
+    public static function throttleKeyFor(string $email, string $ip): string
+    {
+        return Str::transliterate(Str::lower(trim($email)).'|'.$ip);
+    }
+
+    public static function clearLockout(string $email, string $ip): void
+    {
+        $key = self::throttleKeyFor($email, $ip);
+
+        Cache::forget(self::attemptsCacheKey($key));
+        Cache::forget(self::lockedUntilCacheKey($key));
+        RateLimiter::clear($key);
+    }
+
+    private static function attemptsCacheKey(string $key): string
+    {
+        return 'login_attempts:'.sha1($key);
+    }
+
+    private static function lockedUntilCacheKey(string $key): string
+    {
+        return 'login_locked_until:'.sha1($key);
+    }
+
+    private static function lockoutMessage(int $seconds): string
+    {
+        $seconds = max(1, $seconds);
+        $minutes = intdiv($seconds, 60);
+        $remSeconds = $seconds % 60;
+
+        if ($minutes > 0 && $remSeconds > 0) {
+            $formatted = "{$minutes} menit {$remSeconds} detik";
+        } elseif ($minutes > 0) {
+            $formatted = "{$minutes} menit";
+        } else {
+            $formatted = "{$remSeconds} detik";
+        }
+
+        return "Terlalu banyak percobaan masuk yang gagal. Coba lagi dalam {$formatted} atau atur ulang kata sandi Anda sekarang.";
     }
 }

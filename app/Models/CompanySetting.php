@@ -46,7 +46,7 @@ class CompanySetting extends Model
             'whatsapp_number' => '6281320777874',
             'display_phone' => '(+62) 813-2077-7874',
             'email' => 'admin@putranugraha.co.id',
-            'address' => 'Bandung, Jawa Barat',
+            'address' => 'Jl. Cisangkan Kavling 2, RT 03, RW 05 Kel. Pasir Wangi Kec. Ujung Berung',
             'bank_accounts' => [],
             'default_payment_terms' => 'DP / Pelunasan sesuai kesepakatan',
             'tax_note' => 'PPN 11% (Faktur Pajak Resmi)',
